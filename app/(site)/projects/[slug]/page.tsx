@@ -1,0 +1,229 @@
+import { notFound } from "next/navigation";
+import { Building, CalendarDays, CheckCircle2, Layers, MapPin, Navigation, Ruler, Sparkles } from "lucide-react";
+import { getContent } from "@/lib/repo/content";
+import { buildMetadata } from "@/lib/seo";
+import { STATUS_LABEL, coverOf, locationName, orderedPhotos, sizeRange, sortByOrder } from "@/lib/format";
+import { Container, Eyebrow } from "@/components/ui/Container";
+import { ButtonLink, buttonClass } from "@/components/ui/Button";
+import { Reveal } from "@/components/ui/Reveal";
+import { Img } from "@/components/ui/Img";
+import { EnquireButton, EnquiryForm } from "@/components/site/Enquiry";
+import { ProjectGallery } from "@/components/site/ProjectGallery";
+import { ProjectCard } from "@/components/site/ProjectCards";
+import { MapView } from "@/components/map/MapView";
+import { JsonLd } from "@/components/site/JsonLd";
+import { SITE_URL } from "@/lib/seo";
+
+export async function generateMetadata({ params }: PageProps<"/projects/[slug]">) {
+  const { slug } = await params;
+  const content = await getContent();
+  const p = content.projects.find((x) => x.slug === slug);
+  if (!p) return buildMetadata({ title: "Project not found", path: `/projects/${slug}` });
+  const loc = locationName(content, p.locationId);
+  return buildMetadata({
+    title: `${p.name}, ${loc}`,
+    description: `${p.name} in ${loc}, Dhaka: ${sizeRange(p)} apartments, ${p.storeys} storeys, ${p.dateLabel === "launch" ? "launch" : "handover"} ${p.date}. ${p.description}`.slice(0, 300),
+    path: `/projects/${p.slug}`,
+    image: coverOf(p).url,
+  });
+}
+
+export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+  const { slug } = await params;
+  const content = await getContent();
+  const p = content.projects.find((x) => x.slug === slug);
+  if (!p) notFound();
+
+  const loc = locationName(content, p.locationId);
+  const photos = orderedPhotos(p);
+  const cover = coverOf(p);
+  const c = content.settings.contact;
+  const related = sortByOrder(content.projects)
+    .filter((x) => x.id !== p.id)
+    .sort((a, b) => Number(b.locationId === p.locationId) - Number(a.locationId === p.locationId) || Number(b.status === p.status) - Number(a.status === p.status))
+    .slice(0, 4);
+
+  const facts = [
+    { Icon: MapPin, label: "Address", value: p.address || `${loc}, Dhaka` },
+    { Icon: Layers, label: "Status", value: STATUS_LABEL[p.status] },
+    { Icon: Ruler, label: "Apartment Size", value: sizeRange(p) },
+    { Icon: Building, label: "Storeys", value: p.storeys },
+    { Icon: CalendarDays, label: p.dateLabel === "launch" ? "Launch" : "Handover", value: p.date },
+  ];
+  const sections = [
+    { id: "glance", label: "At a Glance" },
+    ...(p.features.length ? [{ id: "features", label: "Features" }] : []),
+    { id: "gallery", label: "Gallery" },
+    { id: "location", label: "Location" },
+    { id: "enquire", label: "Enquire" },
+  ];
+  const directions = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+
+  return (
+    <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ApartmentComplex",
+          name: p.name,
+          description: p.description,
+          url: `${SITE_URL}/projects/${p.slug}`,
+          image: cover.url.startsWith("http") ? cover.url : `${SITE_URL}${cover.url}`,
+          address: { "@type": "PostalAddress", streetAddress: p.address, addressLocality: loc, addressRegion: "Dhaka", addressCountry: "BD" },
+          geo: { "@type": "GeoCoordinates", latitude: p.lat, longitude: p.lng },
+        }}
+      />
+
+      {/* HERO */}
+      <section className="px-2 pt-2 sm:px-4">
+        <div className="relative isolate flex min-h-[70svh] items-end overflow-hidden rounded-[1.75rem] bg-ink sm:rounded-[2.25rem] md:items-center">
+          <Img photo={cover} priority sizes="100vw" className="-z-10 animate-fade-in" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-deep/80 via-deep/35 to-black/25" aria-hidden />
+          <Container className="py-12 text-center text-white md:py-20">
+            <p className="animate-slide-up text-xs font-medium tracking-[0.25em] text-white/80 uppercase sm:text-sm">
+              Residential · {STATUS_LABEL[p.status]}
+            </p>
+            <h1 className="mt-4 animate-slide-up font-display text-4xl leading-[1.05] [animation-delay:80ms] sm:text-6xl lg:text-7xl">{p.name}</h1>
+            <p className="mt-3 flex animate-slide-up items-center justify-center gap-2 text-white/85 [animation-delay:140ms] sm:text-lg">
+              <MapPin className="h-4 w-4" aria-hidden /> {loc}, Dhaka
+            </p>
+            <div className="mt-8 flex animate-slide-up flex-col justify-center gap-3 [animation-delay:200ms] sm:flex-row">
+              <EnquireButton projectId={p.id} className={buttonClass("light", "lg")}>Book a Site Visit</EnquireButton>
+              <a href="#gallery" className={buttonClass("ghost", "lg", "border border-white/40 text-white hover:bg-white/10")}>View Gallery</a>
+            </div>
+          </Container>
+        </div>
+      </section>
+
+      {/* STICKY SECTION NAV */}
+      <nav aria-label="Project sections" className="sticky top-16 z-30 mt-4 lg:top-20">
+        <Container>
+          <ul className="no-scrollbar flex gap-1 overflow-x-auto rounded-full bg-ink p-1.5 text-sm text-white/75 shadow-lg">
+            {sections.map((s) => (
+              <li key={s.id} className="shrink-0">
+                <a href={`#${s.id}`} className="inline-flex min-h-10 items-center rounded-full px-4 transition hover:bg-white/10 hover:text-white">{s.label}</a>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </nav>
+
+      {/* AT A GLANCE */}
+      <section id="glance" className="scroll-mt-36 py-16 md:py-24">
+        <Container className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <Reveal>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-mist">
+              <Img photo={photos[1] ?? cover} sizes="(min-width:1024px) 50vw, 100vw" />
+            </div>
+          </Reveal>
+          <Reveal delay={100}>
+            <Eyebrow>Project overview</Eyebrow>
+            <h2 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl">At a Glance</h2>
+            <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">{p.description}</p>
+            <dl className="mt-8 divide-y divide-line rounded-3xl bg-surface px-5 ring-1 ring-line">
+              {facts.map(({ Icon, label, value }) => (
+                <div key={label} className="flex items-center gap-4 py-4">
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-mist"><Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden /></span>
+                  <div>
+                    <dt className="text-xs text-muted">{label}</dt>
+                    <dd className="font-medium">{value}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <EnquireButton projectId={p.id} className={buttonClass("primary", "lg")}>Enquire About This Project</EnquireButton>
+            </div>
+          </Reveal>
+        </Container>
+      </section>
+
+      {/* FEATURES */}
+      {p.features.length > 0 && (
+        <section id="features" className="scroll-mt-36 pb-16 md:pb-24">
+          <Container>
+            <Reveal>
+              <h2 className="text-center font-display text-3xl sm:text-4xl lg:text-5xl">Features & Amenities</h2>
+            </Reveal>
+            <ul className="mt-10 grid grid-cols-2 overflow-hidden rounded-3xl bg-line ring-1 ring-line [gap:1px] md:grid-cols-3 lg:grid-cols-5">
+              {p.features.map((f, i) => (
+                <Reveal as="li" key={f + i} delay={(i % 5) * 60} className="flex min-h-36 flex-col items-center justify-center gap-3 bg-surface p-5 text-center transition hover:bg-bg">
+                  {i % 2 ? <Sparkles className="h-7 w-7" strokeWidth={1.3} aria-hidden /> : <CheckCircle2 className="h-7 w-7" strokeWidth={1.3} aria-hidden />}
+                  <span className="text-sm font-medium">{f}</span>
+                </Reveal>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      )}
+
+      {/* GALLERY */}
+      <section id="gallery" className="scroll-mt-36 bg-mist py-16 md:py-24">
+        <Container>
+          <Reveal>
+            <h2 className="mb-8 text-center font-display text-3xl sm:text-4xl lg:text-5xl">Gallery</h2>
+          </Reveal>
+          <ProjectGallery photos={photos} name={p.name} />
+        </Container>
+      </section>
+
+      {/* LOCATION MAP */}
+      <section id="location" className="scroll-mt-36 py-16 md:py-24">
+        <Container>
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <Reveal>
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl">Location Map</h2>
+              <p className="mt-2 text-muted">{p.address || `${loc}, Dhaka`}</p>
+            </Reveal>
+            <a href={directions} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>
+              <Navigation className="h-4 w-4" aria-hidden /> Get Directions
+            </a>
+          </div>
+          <Reveal delay={80} className="mt-8">
+            <div className="h-[380px] overflow-hidden rounded-[2rem] ring-1 ring-line md:h-[480px]">
+              <MapView zoom={15} pins={[{ id: p.id, lat: p.lat, lng: p.lng, title: p.name, subtitle: `${STATUS_LABEL[p.status]} · ${loc}`, href: directions, active: true }]} />
+            </div>
+          </Reveal>
+        </Container>
+      </section>
+
+      {/* ENQUIRY */}
+      <section id="enquire" className="scroll-mt-36" aria-labelledby="enquire-heading">
+        <Container>
+          <div className="rounded-[2rem] bg-ink px-5 py-12 text-white sm:px-10 md:rounded-[2.5rem] md:py-16 lg:px-16">
+            <div className="mx-auto max-w-3xl">
+              <h2 id="enquire-heading" className="text-center font-display text-3xl sm:text-4xl lg:text-5xl">Interested in {p.name}?</h2>
+              <p className="mt-3 mb-10 text-center text-white/70">Leave your details and our sales team will call you to share prices, floor plans and a site visit time.</p>
+              <EnquiryForm
+                tone="dark"
+                projects={sortByOrder(content.projects).map((x) => ({ id: x.id, name: x.name }))}
+                defaultProjectId={p.id}
+                note={content.pages.contactPage.formNote}
+                whatsapp={c.whatsapp}
+              />
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* RELATED */}
+      {related.length > 0 && (
+        <section className="pt-20 md:pt-28" aria-labelledby="related-heading">
+          <Container>
+            <div className="flex items-end justify-between gap-4">
+              <h2 id="related-heading" className="font-display text-3xl sm:text-4xl lg:text-5xl">Related Projects</h2>
+              <ButtonLink href="/projects" variant="secondary" className="shrink-0">View All</ButtonLink>
+            </div>
+            <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {related.map((r, i) => (
+                <Reveal key={r.id} delay={i * 80}>
+                  <ProjectCard project={r} location={locationName(content, r.locationId)} />
+                </Reveal>
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
+    </>
+  );
+}

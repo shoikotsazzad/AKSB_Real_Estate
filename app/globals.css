@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+/* Palette from the client's green colour reference (#051F20 → #DAF1DE).
+   Presets (Dashboard → Site settings) only shift within this range. */
+@theme {
+  --color-bg: #f1f6f2; /* page background (mint-tinted off-white) */
+  --color-surface: #ffffff; /* cards, panels */
+  --color-ink: #051f20; /* main text, dark surfaces */
+  --color-muted: #4b6660; /* secondary text */
+  --color-line: #d4e4d9; /* borders */
+  --color-soft: #b7d1c0; /* soft fills */
+  --color-mist: #e3f2e6; /* subtle section fill */
+  --color-accent: #235347; /* buttons, links */
+  --color-accent-hover: #163832;
+  /* Named shades from the reference, darkest to lightest. */
+  --color-deep: #051f20;
+  --color-forest: #0b2b26;
+  --color-pine: #163832;
+  --color-moss: #235347;
+  --color-sage: #8eb69b;
+  --color-mint: #daf1de;
+  --color-danger: #b42318;
+  --color-success: #2f6f4e;
+  --color-warn: #8a5a00;
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), ui-serif, Georgia, serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-in: fade-in 0.25s var(--ease-out-soft) both;
+  --animate-pop-in: pop-in 0.3s var(--ease-out-soft) both;
+  --animate-slide-up: slide-up 0.3s var(--ease-out-soft) both;
+  --animate-slide-in-left: slide-in-left 0.28s var(--ease-out-soft) both;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes slide-in-left {
+    from { transform: translateX(-100%); }
+    to { transform: none; }
+  }
+}
+
+/* "Sage": lighter, airier greens. */
+[data-palette="graphite"] {
+  --color-bg: #f4f9f5;
+  --color-muted: #557069;
+  --color-line: #d9e9de;
+  --color-mist: #e8f5ea;
+  --color-accent: #2c6656;
+  --color-accent-hover: #235347;
+}
+
+/* "Deep Pine": darker, higher-contrast greens. */
+[data-palette="charcoal"] {
+  --color-bg: #edf3ef;
+  --color-muted: #425b55;
+  --color-line: #cddfd3;
+  --color-mist: #dcece0;
+  --color-accent: #0b2b26;
+  --color-accent-hover: #051f20;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-sage);
+  color: var(--color-deep);
+}
+
+/* Huge outlined word behind a section (home projects strip). */
+.outline-word {
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in oklab, var(--color-moss) 22%, transparent);
+}
+
+/* Slow float used on decorative blobs. */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+.animate-float {
+  animation: float-y 7s ease-in-out infinite;
+}
+
+/* Sheen sweep on hover (featured cards). */
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.18) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.9s var(--ease-out-soft);
+  pointer-events: none;
+}
+.group:hover .sheen::after,
+.sheen:hover::after {
+  transform: translateX(120%);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-moss);
+  outline-offset: 2px;
+}
+
+/* Scroll reveal (components/ui/Reveal.tsx). */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s var(--ease-out-soft),
+    transform 0.7s var(--ease-out-soft);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Page transition for route changes (app/(site)/template.tsx). */
+.page-enter {
+  animation: fade-in 0.35s var(--ease-out-soft) both;
+}
+
+/* Hide scrollbars on horizontal strips while keeping them scrollable. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Leaflet: keep map controls under site overlays. */
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 0;
+}
+/* Green-tinted map to match the palette (OpenStreetMap tiles). */
+.leaflet-tile-pane {
+  filter: grayscale(0.85) sepia(0.25) hue-rotate(85deg) saturate(1.1) brightness(1.03);
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 14px;
+}
+.aksb-pin {
+  background: transparent;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
