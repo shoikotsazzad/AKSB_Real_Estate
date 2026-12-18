@@ -94,7 +94,7 @@ export function PagesForm({ pages }: { pages: PageContent }) {
       <div role="tablist" aria-label="Page" className="no-scrollbar mb-4 flex gap-1 overflow-x-auto rounded-full bg-surface p-1 ring-1 ring-line sm:w-fit">
         {TABS.map((t) => (
           <button key={t.id} role="tab" type="button" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-            className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-medium transition ${tab === t.id ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>
+            className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-medium transition ${tab === t.id ? "bg-accent text-white" : "text-muted hover:text-ink"}`}>
             {t.label}
           </button>
         ))}

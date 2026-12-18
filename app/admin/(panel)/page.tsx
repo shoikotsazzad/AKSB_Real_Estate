@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Building2, CalendarClock, CheckCircle2, Clock, Megaphone, MessageSquareText, Plus } from "lucide-react";
+import { ArrowUpRight, CalendarClock, CheckCircle2, Clock, Megaphone, MessageSquareText, Plus, Star } from "lucide-react";
 import { getContent } from "@/lib/repo/content";
 import { listEnquiries } from "@/lib/repo/enquiries";
 import { STATUS_LABEL, fmtDateTime, locationName, sortByOrder } from "@/lib/format";
@@ -108,7 +108,7 @@ export default async function Overview() {
             <li className="flex items-center gap-3"><span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-mist text-moss"><MessageSquareText className="h-4 w-4" aria-hidden /></span> <span className="flex-1">New enquiries</span><b>{newCount}</b></li>
             <li className="flex items-center gap-3"><span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-mist text-moss"><Clock className="h-4 w-4" aria-hidden /></span> <span className="flex-1">Contacted</span><b>{enquiries.filter((e) => e.status === "contacted").length}</b></li>
             <li className="flex items-center gap-3"><span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-mist text-moss"><CheckCircle2 className="h-4 w-4" aria-hidden /></span> <span className="flex-1">Closed</span><b>{enquiries.filter((e) => e.status === "closed").length}</b></li>
-            <li className="flex items-center gap-3"><span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-mist text-moss"><Building2 className="h-4 w-4" aria-hidden /></span> <span className="flex-1">Visible reviews</span><b>{content.reviews.filter((r) => r.visible).length}</b></li>
+            <li className="flex items-center gap-3"><span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-mist text-moss"><Star className="h-4 w-4" aria-hidden /></span> <span className="flex-1">Visible reviews</span><b>{content.reviews.filter((r) => r.visible).length}</b></li>
             <li className="flex items-center gap-3"><span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-mist text-moss"><Megaphone className="h-4 w-4" aria-hidden /></span> <span className="flex-1">Offer banner</span><b>{content.banner.enabled ? "On" : "Off"}</b></li>
           </ul>
           <div className="mt-5 space-y-1 border-t border-line pt-4 text-xs text-muted">

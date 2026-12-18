@@ -10,7 +10,7 @@ export type MapProject = { id: string; name: string; slug: string; location: str
 export function ProjectsMapSection({
   projects,
   office,
-  height = "h-[420px] md:h-[520px]",
+  height = "h-[300px] sm:h-[420px] md:h-[520px]",
 }: {
   projects: MapProject[];
   office?: { lat: number; lng: number; address: string; mapsUrl: string };
@@ -31,25 +31,25 @@ export function ProjectsMapSection({
   ];
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-      <div className={`overflow-hidden rounded-3xl ring-1 ring-line ${height}`}>
+    <div className="grid gap-3 sm:gap-4 lg:grid-cols-[1fr_320px]">
+      <div className={`overflow-hidden rounded-[1.75rem] ring-1 ring-line sm:rounded-3xl ${height}`}>
         <MapView pins={pins} />
       </div>
-      <ul className="no-scrollbar flex gap-3 overflow-x-auto lg:max-h-[520px] lg:flex-col lg:overflow-y-auto">
+      <ul className="no-scrollbar grid grid-cols-2 gap-2 sm:flex sm:gap-3 sm:overflow-x-auto lg:max-h-[520px] lg:flex-col lg:overflow-y-auto">
         {projects.map((p) => (
-          <li key={p.id} className="shrink-0 basis-[72%] sm:basis-[45%] lg:basis-auto">
+          <li key={p.id} className="min-w-0 sm:shrink-0 sm:basis-[45%] lg:basis-auto">
             <button
               type="button"
               onClick={() => setActive(p.id === active ? null : p.id)}
               aria-pressed={p.id === active}
-              className={`flex w-full items-start gap-3 rounded-2xl p-4 text-left ring-1 transition ${
-                p.id === active ? "bg-ink text-white ring-ink" : "bg-surface ring-line hover:ring-ink/30"
+              className={`flex h-full w-full items-start gap-2 rounded-2xl p-3 text-left text-[13px] ring-1 transition sm:gap-3 sm:p-4 sm:text-base ${
+                p.id === active ? "bg-accent text-white ring-accent" : "bg-surface ring-line hover:ring-sage"
               }`}
             >
-              <MapPinIcon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
-              <span>
-                <span className="block font-medium">{p.name}</span>
-                <span className={`text-sm ${p.id === active ? "text-white/70" : "text-muted"}`}>
+              <MapPinIcon className={`mt-0.5 h-4 w-4 shrink-0 sm:h-5 sm:w-5 ${p.id === active ? "text-mint" : "text-moss"}`} aria-hidden />
+              <span className="min-w-0">
+                <span className="block leading-tight font-medium">{p.name}</span>
+                <span className={`mt-0.5 block text-[11px] sm:text-sm ${p.id === active ? "text-white/70" : "text-muted"}`}>
                   {p.status} · {p.location}
                 </span>
               </span>
@@ -57,8 +57,8 @@ export function ProjectsMapSection({
           </li>
         ))}
         {office && (
-          <li className="shrink-0 basis-[72%] sm:basis-[45%] lg:basis-auto">
-            <a href={office.mapsUrl} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 rounded-2xl border border-dashed border-ink/25 p-4 text-sm">
+          <li className="col-span-2 min-w-0 sm:col-span-1 sm:shrink-0 sm:basis-[45%] lg:basis-auto">
+            <a href={office.mapsUrl} target="_blank" rel="noopener noreferrer" className="flex h-full flex-col gap-0.5 rounded-2xl border border-dashed border-sage p-3 text-[13px] sm:p-4 sm:text-sm">
               <span className="font-medium">Head Office</span>
               <span className="text-muted">{office.address}</span>
             </a>

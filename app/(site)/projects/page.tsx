@@ -20,12 +20,12 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
 
   return (
     <>
-      <section className="pt-10 pb-10 md:pt-16 md:pb-14">
+      <section className="pt-6 pb-6 md:pt-16 md:pb-14">
         <Container>
           <span className="animate-slide-up"><Eyebrow>{page.eyebrow}</Eyebrow></span>
-          <div className="mt-5 grid gap-4 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-            <h1 className="animate-slide-up font-display text-4xl leading-[1.05] [animation-delay:80ms] sm:text-5xl lg:text-6xl">{page.heading}</h1>
-            <p className="animate-slide-up text-base text-muted [animation-delay:160ms] sm:text-lg">{page.text}</p>
+          <div className="mt-4 grid gap-3 sm:mt-5 sm:gap-4 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+            <h1 className="animate-slide-up font-display text-[2rem] leading-[1.06] [animation-delay:80ms] sm:text-5xl lg:text-6xl">{page.heading}</h1>
+            <p className="animate-slide-up text-sm text-muted [animation-delay:160ms] sm:text-lg">{page.text}</p>
           </div>
         </Container>
       </section>

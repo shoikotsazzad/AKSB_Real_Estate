@@ -68,7 +68,7 @@ export function GalleryManager({
       >
         <ImagePlus className="h-7 w-7 text-muted" aria-hidden />
         <p className="mt-2 text-sm font-medium">Drop photos here or</p>
-        <button type="button" onClick={() => input.current?.click()} className="mt-2 inline-flex min-h-10 items-center rounded-full bg-ink px-4 text-sm font-medium text-white">
+        <button type="button" onClick={() => input.current?.click()} className="mt-2 inline-flex min-h-10 items-center rounded-full bg-accent px-4 text-sm font-medium text-white hover:bg-accent-hover">
           Choose from device
         </button>
         <p className="mt-2 text-xs text-muted">Large photos are compressed automatically (max 1920px, WebP).</p>
@@ -84,7 +84,7 @@ export function GalleryManager({
           <div className={`overflow-hidden rounded-2xl bg-surface ring-1 ${p.id === cover ? "ring-2 ring-ink" : "ring-line"}`}>
             <div className="relative aspect-[4/3] bg-mist">
               <Image src={p.url} alt={p.alt} fill sizes="240px" className="object-cover" />
-              {p.id === cover && <span className="absolute top-2 left-2 rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-white">COVER</span>}
+              {p.id === cover && <span className="absolute top-2 left-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold text-white">COVER</span>}
               <span className="absolute top-1.5 right-1.5 rounded-lg bg-white/90">{handle}</span>
             </div>
             <div className="space-y-2 p-2">

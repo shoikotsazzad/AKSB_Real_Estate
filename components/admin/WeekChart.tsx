@@ -23,7 +23,7 @@ export function WeekChart({ days }: { days: { label: string; date: string; count
             )}
             {d.count > 0 && (
               <div
-                className={`w-full max-w-10 rounded-t-[4px] transition-[height,background-color] duration-500 ${hover === i ? "bg-moss" : "bg-ink"}`}
+                className={`w-full max-w-10 rounded-t-[4px] transition-[height,background-color] duration-500 ${hover === i ? "bg-moss" : "bg-sage"}`}
                 style={{ height: `${(d.count / max) * 100}%`, minHeight: 4 }}
               />
             )}

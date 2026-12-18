@@ -125,7 +125,7 @@ export function ProjectsTable({ projects, locations, initialStatus }: { projects
       <div role="tablist" aria-label="Filter by status" className="no-scrollbar flex gap-2 overflow-x-auto">
         {(["all", ...STATUSES] as const).map((s) => (
           <button key={s} role="tab" aria-selected={filter === s} onClick={() => setFilter(s)}
-            className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium transition ${filter === s ? "bg-ink text-white" : "bg-surface ring-1 ring-line hover:ring-ink/30"}`}>
+            className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium transition ${filter === s ? "bg-accent text-white" : "bg-surface ring-1 ring-line hover:ring-ink/30"}`}>
             {s === "all" ? "All" : STATUS_LABEL[s]}
             <span className={`rounded-full px-1.5 text-xs ${filter === s ? "bg-white/20" : "bg-mist"}`}>{s === "all" ? projects.length : projects.filter((p) => p.status === s).length}</span>
           </button>
@@ -140,12 +140,12 @@ export function ProjectsTable({ projects, locations, initialStatus }: { projects
         toolbar={
           <>
             <Btn variant="secondary" onClick={() => setReorder(projects)} disabled={projects.length < 2}>Reorder</Btn>
-            <Link href="/admin/projects/new" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-medium text-white hover:bg-accent-hover">
+            <Link href="/admin/projects/new" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-medium text-white hover:bg-accent-hover">
               <Plus className="h-4 w-4" aria-hidden /> Add Project
             </Link>
           </>
         }
-        empty={<EmptyState title="No projects here" text="Add your first project with photos, details and a map pin." action={<Link href="/admin/projects/new" className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-white">Add Project</Link>} />}
+        empty={<EmptyState title="No projects here" text="Add your first project with photos, details and a map pin." action={<Link href="/admin/projects/new" className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-sm font-medium text-white hover:bg-accent-hover">Add Project</Link>} />}
       />
     </div>
   );

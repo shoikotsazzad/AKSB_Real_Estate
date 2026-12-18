@@ -39,13 +39,13 @@ export function SectionHeading({
     <div className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
       {eyebrow && <Eyebrow tone={tone}>{eyebrow}</Eyebrow>}
       <Tag
-        className={`mt-4 font-display text-3xl leading-[1.1] tracking-tight sm:text-4xl lg:text-[2.75rem] ${
+        className={`mt-3 font-display text-[1.7rem] leading-[1.12] tracking-tight sm:mt-4 sm:text-4xl lg:text-[2.75rem] ${
           tone === "dark" ? "text-white" : "text-ink"
         }`}
       >
         {title}
       </Tag>
-      {text && <p className={`mt-4 text-base leading-relaxed sm:text-lg ${tone === "dark" ? "text-white/70" : "text-muted"}`}>{text}</p>}
+      {text && <p className={`mt-3 text-sm leading-relaxed sm:mt-4 sm:text-lg ${tone === "dark" ? "text-white/70" : "text-muted"}`}>{text}</p>}
       {children}
     </div>
   );

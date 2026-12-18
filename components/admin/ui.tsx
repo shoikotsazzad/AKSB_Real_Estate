@@ -101,7 +101,7 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
       </span>
       <span className="relative mt-0.5 inline-flex shrink-0">
         <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-        <span className="h-6 w-11 rounded-full bg-soft transition peer-checked:bg-ink peer-focus-visible:ring-2 peer-focus-visible:ring-ink peer-focus-visible:ring-offset-2" />
+        <span className="h-6 w-11 rounded-full bg-soft transition peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-moss peer-focus-visible:ring-offset-2" />
         <span className="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
       </span>
     </label>
@@ -115,7 +115,7 @@ export function Btn({
   disabled?: boolean; loading?: boolean; className?: string; size?: "sm" | "md"; "aria-label"?: string; title?: string;
 }) {
   const v = {
-    primary: "bg-ink text-white hover:bg-accent-hover",
+    primary: "bg-accent text-white hover:bg-accent-hover",
     secondary: "bg-surface text-ink ring-1 ring-line hover:ring-ink/30",
     danger: "bg-danger/10 text-danger hover:bg-danger hover:text-white",
     ghost: "text-ink hover:bg-mist",

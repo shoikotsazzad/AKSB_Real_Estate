@@ -40,7 +40,7 @@ export function LoginForm({ next }: { next: string }) {
         </div>
         {error && <p id="pw-err" role="alert" className="mt-1.5 text-sm text-danger">{error}</p>}
       </div>
-      <button type="submit" disabled={busy} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink font-medium text-white transition hover:bg-accent-hover disabled:opacity-60">
+      <button type="submit" disabled={busy} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent font-medium text-white transition hover:bg-accent-hover disabled:opacity-60">
         {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} Sign in
       </button>
       <Link href="/" className="flex min-h-11 items-center justify-center text-sm text-muted hover:text-ink">← Back to website</Link>

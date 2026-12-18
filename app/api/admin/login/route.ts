@@ -23,6 +23,17 @@ export async function POST(request: Request) {
   }
 
   attempts.delete(ip);
-  (await cookies()).set(sessionCookie(createSessionToken()));
+  let token: string;
+  try {
+    token = createSessionToken();
+  } catch (err) {
+    // Production refuses to sign sessions without a strong ADMIN_SECRET (see lib/auth.ts).
+    console.error("[login]", err);
+    return Response.json(
+      { ok: false, error: "Dashboard login is not set up on this server yet: ADMIN_SECRET is missing. Add it in the hosting settings (see README → Hosting)." },
+      { status: 503 },
+    );
+  }
+  (await cookies()).set(sessionCookie(token));
   return Response.json({ ok: true });
 }

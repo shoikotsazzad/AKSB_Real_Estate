@@ -13,7 +13,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const content = await getContent();
   const { settings, pages } = content;
   const c = settings.contact;
-  const projectOptions = sortByOrder(content.projects).map((p) => ({ id: p.id, name: p.name }));
+  const projectOptions = sortByOrder(content.projects).map((p) => ({ id: p.id, name: p.name, slug: p.slug }));
 
   return (
     <>
@@ -36,7 +36,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
           sameAs: Object.values(c.socials).filter(Boolean),
         }}
       />
-      <Navbar name={settings.companyName} logo={settings.logo} phone={c.phone} email={c.email} />
+      <Navbar name={settings.companyName} logo={settings.logo} phone={c.phone} whatsapp={c.whatsapp} />
       <main id="main" className="flex-1">
         {children}
       </main>

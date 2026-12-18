@@ -69,15 +69,15 @@ export function AdminShell({ children, companyName, newEnquiries }: { children: 
   }
 
   const nav = (
-    <nav aria-label="Dashboard" className="flex flex-1 flex-col gap-6 overflow-y-auto">
+    <nav aria-label="Dashboard" className="-mr-2 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pr-2 [scrollbar-color:rgb(255_255_255/0.18)_transparent] [scrollbar-width:thin]">
       {GROUPS.map((g) => (
         <div key={g.title}>
-          <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-sage/80 uppercase">{g.title}</p>
+          <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-sage/80 uppercase">{g.title}</p>
           <ul className="space-y-0.5">
             {g.items.map(({ href, label, Icon, badge }) => (
               <li key={href}>
                 <Link href={href} aria-current={active(href) ? "page" : undefined}
-                  className={`group relative flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm transition duration-200 ${
+                  className={`group relative flex min-h-10 items-center gap-3 rounded-2xl px-3 text-sm transition duration-200 ${
                     active(href) ? "bg-mint font-semibold text-deep shadow-[0_8px_20px_-10px_rgba(142,182,155,0.9)]" : "text-white/70 hover:translate-x-0.5 hover:bg-white/[0.07] hover:text-white"
                   }`}>
                   {active(href) && <span className="absolute top-1/2 -left-4 h-6 w-1 -translate-y-1/2 rounded-r-full bg-sage" aria-hidden />}
@@ -100,8 +100,9 @@ export function AdminShell({ children, companyName, newEnquiries }: { children: 
 
   const brand = (
     <Link href="/admin" className="flex items-center gap-2.5 px-3">
-      <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-sage to-mint text-deep shadow-lg shadow-black/20">
-        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden><g fill="currentColor"><rect x="2" y="7" width="3.5" height="9" rx=".8" /><rect x="7.25" y="2" width="3.5" height="14" rx=".8" /><rect x="12.5" y="5" width="3.5" height="11" rx=".8" /></g></svg>
+      <span className="inline-flex h-10 items-center justify-center rounded-xl bg-white px-1.5 shadow-lg shadow-black/20">
+        {/* eslint-disable-next-line @next/next/no-img-element -- brand SVG */}
+        <img src="/images/Logomark.svg" alt="" width={76} height={41} className="h-7 w-auto" />
       </span>
       <span className="leading-tight">
         <span className="block text-sm font-semibold text-white">{companyName.split(" ")[0]} Admin</span>
@@ -111,11 +112,11 @@ export function AdminShell({ children, companyName, newEnquiries }: { children: 
   );
 
   const footer = (
-    <div className="space-y-1 border-t border-white/10 pt-4">
-      <a href="/" target="_blank" className="flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm text-white/70 transition hover:bg-white/[0.07] hover:text-white">
+    <div className="space-y-0.5 border-t border-white/10 pt-3">
+      <a href="/" target="_blank" rel="noopener" className="flex min-h-10 items-center gap-3 rounded-2xl px-3 text-sm text-white/70 transition hover:bg-white/[0.07] hover:text-white">
         <ExternalLink className="h-[18px] w-[18px]" aria-hidden /> View website
       </a>
-      <button type="button" onClick={logout} className="flex min-h-11 w-full items-center gap-3 rounded-2xl px-3 text-sm text-white/70 transition hover:bg-white/[0.07] hover:text-white">
+      <button type="button" onClick={logout} className="flex min-h-10 w-full items-center gap-3 rounded-2xl px-3 text-sm text-white/70 transition hover:bg-white/[0.07] hover:text-white">
         <LogOut className="h-[18px] w-[18px]" aria-hidden /> Log out
       </button>
     </div>
@@ -126,7 +127,7 @@ export function AdminShell({ children, companyName, newEnquiries }: { children: 
       <div className="min-h-dvh bg-[#e4eee7] p-0 lg:p-3">
         <div className="mx-auto flex min-h-dvh max-w-[1600px] gap-3 lg:min-h-[calc(100dvh-1.5rem)]">
           {/* Desktop sidebar */}
-          <aside className="sticky top-3 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 flex-col gap-6 overflow-hidden rounded-[1.75rem] bg-gradient-to-b from-deep via-forest to-pine p-4 shadow-[0_30px_60px_-30px_rgba(5,31,32,0.8)] lg:flex">
+          <aside className="sticky top-3 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 flex-col gap-5 overflow-hidden rounded-[1.75rem] bg-gradient-to-b from-deep via-forest to-pine p-4 shadow-[0_30px_60px_-30px_rgba(5,31,32,0.8)] lg:flex">
             {brand}
             {nav}
             {footer}

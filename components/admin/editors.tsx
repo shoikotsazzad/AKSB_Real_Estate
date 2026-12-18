@@ -53,7 +53,7 @@ function StarInput({ value, onChange }: { value: number; onChange: (n: number) =
           <label key={n} className="cursor-pointer">
             <input type="radio" name="rating" value={n} checked={value === n} onChange={() => onChange(n)} className="peer sr-only" />
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-line peer-focus-visible:ring-2 peer-focus-visible:ring-ink" aria-label={`${n} star${n > 1 ? "s" : ""}`}>
-              <Star className={`h-5 w-5 ${n <= value ? "fill-ink text-ink" : "text-soft"}`} aria-hidden />
+              <Star className={`h-5 w-5 ${n <= value ? "fill-sage text-sage" : "text-soft"}`} aria-hidden />
             </span>
           </label>
         ))}
@@ -77,7 +77,7 @@ export function ReviewsEditor({ reviews }: { reviews: Review[] }) {
         <span className={`block ${r.visible ? "" : "opacity-50"}`}>
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{r.name}</span>
-            <span className="flex" aria-label={`${r.rating} stars`}>{Array.from({ length: r.rating }, (_, i) => <Star key={i} className="h-3.5 w-3.5 fill-ink text-ink" aria-hidden />)}</span>
+            <span className="flex" aria-label={`${r.rating} stars`}>{Array.from({ length: r.rating }, (_, i) => <Star key={i} className="h-3.5 w-3.5 fill-sage text-sage" aria-hidden />)}</span>
             {!r.visible && <Badge>Hidden</Badge>}
             {r.isSample && <Badge tone="amber">Sample</Badge>}
           </span>

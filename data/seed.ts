@@ -177,7 +177,7 @@ export const seed: Content = {
   reviews: [
     {
       id: "rev-sample-1",
-      name: "Customer Name",
+      name: "Sample Customer 1",
       rating: 5,
       comment:
         "From booking to handover, every step was explained clearly. We moved in on the date they promised, and the finishing is even better than the show flat.",
@@ -185,6 +185,50 @@ export const seed: Content = {
       visible: true,
       isSample: true,
       order: 0,
+    },
+    {
+      id: "rev-sample-2",
+      name: "Sample Customer 2",
+      rating: 5,
+      comment:
+        "The team answered every question about the payment plan and paperwork. Regular site updates kept us confident the whole way.",
+      date: "2026-12-01",
+      visible: true,
+      isSample: true,
+      order: 1,
+    },
+    {
+      id: "rev-sample-3",
+      name: "Sample Customer 3",
+      rating: 4,
+      comment:
+        "Good build quality and a practical layout. Small snags after moving in were fixed quickly by the after-sales team.",
+      date: "2026-12-01",
+      visible: true,
+      isSample: true,
+      order: 2,
+    },
+    {
+      id: "rev-sample-4",
+      name: "Sample Customer 4",
+      rating: 5,
+      comment:
+        "We visited several developers before choosing. Clear documents and honest answers made the decision easy for our family.",
+      date: "2026-12-01",
+      visible: true,
+      isSample: true,
+      order: 3,
+    },
+    {
+      id: "rev-sample-5",
+      name: "Sample Customer 5",
+      rating: 5,
+      comment:
+        "Handover was organised and on time. The common areas and lift are well maintained, and the building feels safe.",
+      date: "2026-12-01",
+      visible: true,
+      isSample: true,
+      order: 4,
     },
   ],
 
@@ -228,7 +272,7 @@ export const seed: Content = {
 
   pages: {
     hero: {
-      eyebrow: "Our Projects",
+      eyebrow: "Our Portfolio",
       headline: "Homes That Define Modern Dhaka Living",
       text: "Ongoing, upcoming and completed AKSB projects. Drag to explore, hover to take a closer look.",
       primaryCta: "View All Projects",

@@ -1,6 +1,7 @@
 // Content repository. The only module that reads/writes site content.
 // Replace the bodies with database calls later; signatures stay the same.
 import "server-only";
+import { cache } from "react";
 import { connection } from "next/server";
 import { storage } from "@/lib/store";
 import { seed } from "@/data/seed";
@@ -32,10 +33,13 @@ async function load(): Promise<Content> {
   return structuredClone(seed);
 }
 
+/** One storage read per request, however many layouts / pages / metadata ask for it. */
+const loadOnce = cache(load);
+
 /** Public read. Always request-time, so dashboard edits show immediately. */
 export async function getContent(): Promise<Content> {
   await connection();
-  return load();
+  return loadOnce();
 }
 
 /** Replace one section. Used by the dashboard API only. */

@@ -87,7 +87,7 @@ export function EnquiriesManager({ enquiries, projects, openId }: { enquiries: E
         <div role="tablist" aria-label="Filter by status" className="no-scrollbar flex gap-2 overflow-x-auto">
           {(["all", ...ENQUIRY_STATUSES] as const).map((s) => (
             <button key={s} role="tab" aria-selected={status === s} onClick={() => setStatus(s)}
-              className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium transition ${status === s ? "bg-ink text-white" : "bg-surface ring-1 ring-line hover:ring-ink/30"}`}>
+              className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium transition ${status === s ? "bg-accent text-white" : "bg-surface ring-1 ring-line hover:ring-ink/30"}`}>
               {s === "all" ? "All" : LABEL[s]}
               <span className={`rounded-full px-1.5 text-xs ${status === s ? "bg-white/20" : "bg-mist"}`}>{s === "all" ? enquiries.length : enquiries.filter((e) => e.status === s).length}</span>
             </button>

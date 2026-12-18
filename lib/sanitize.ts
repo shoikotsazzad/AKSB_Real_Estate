@@ -211,6 +211,8 @@ function settings(v: unknown): Result<Settings> {
   if (!/\d{6,}/.test(phone.replace(/\D/g, ""))) return { ok: false, error: "Enter a valid phone number." };
   const whatsapp = s(c.whatsapp, 20).replace(/\D/g, "");
   if (whatsapp.length < 10) return { ok: false, error: "WhatsApp number must include the country code, e.g. 8801XXXXXXXXX." };
+  const mapsUrl = s(c.mapsUrl, 500);
+  if (mapsUrl && !/^https?:\/\//.test(mapsUrl)) return { ok: false, error: "Google Maps link must start with https://" };
   const lat = n(c.lat);
   const lng = n(c.lng);
   if (!isLat(lat) || !isLng(lng)) return { ok: false, error: "Head office coordinates are invalid." };
@@ -225,7 +227,7 @@ function settings(v: unknown): Result<Settings> {
       logo: photo(o.logo),
       palette,
       language: "en",
-      contact: { address: s(c.address, 300), mapsUrl: s(c.mapsUrl, 500), phone, whatsapp, email, hours: s(c.hours, 120), lat, lng, socials },
+      contact: { address: s(c.address, 300), mapsUrl, phone, whatsapp, email, hours: s(c.hours, 120), lat, lng, socials },
     },
   };
 }

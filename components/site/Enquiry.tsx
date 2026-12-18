@@ -2,14 +2,15 @@
 
 // Enquiry form + global "Book a Site Visit" modal.
 // Any component can open the modal with <EnquireButton> or openEnquiry(projectId).
-import { usePathname } from "next/navigation";
+// On phones (below md) it opens the /enquire page instead, like an app screen.
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { CheckCircle2, Loader2, MessageCircle, X } from "lucide-react";
 import { validateEnquiry, type EnquiryErrors } from "@/lib/validate";
 import { waHref } from "@/lib/format";
 import { buttonClass } from "@/components/ui/Button";
 
-export type ProjectOption = { id: string; name: string };
+export type ProjectOption = { id: string; name: string; slug?: string };
 
 const EVENT = "aksb:enquire";
 
@@ -34,7 +35,7 @@ export function EnquireButton({
 }
 
 const field =
-  "peer w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink outline-none transition placeholder:text-muted/70 focus:border-ink/50 focus:ring-4 focus:ring-ink/5 aria-[invalid=true]:border-danger";
+  "peer w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink outline-none transition placeholder:text-muted/70 focus:border-moss focus:ring-4 focus:ring-sage/25 aria-[invalid=true]:border-danger";
 
 export function EnquiryForm({
   projects,
@@ -215,6 +216,7 @@ export function EnquiryModal({ projects, note, whatsapp }: { projects: ProjectOp
   const [key, setKey] = useState(0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
+  const router = useRouter();
 
   const close = useCallback(() => {
     setOpen(false);
@@ -223,14 +225,20 @@ export function EnquiryModal({ projects, note, whatsapp }: { projects: ProjectOp
 
   useEffect(() => {
     const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<{ projectId?: string }>).detail?.projectId ?? "";
+      if (window.matchMedia("(max-width: 767px)").matches) {
+        const slug = projects.find((p) => p.id === id)?.slug;
+        router.push(slug ? `/enquire?project=${slug}` : "/enquire");
+        return;
+      }
       lastFocus.current = document.activeElement as HTMLElement;
-      setProjectId((e as CustomEvent<{ projectId?: string }>).detail?.projectId ?? "");
+      setProjectId(id);
       setKey((k) => k + 1);
       setOpen(true);
     };
     window.addEventListener(EVENT, onOpen);
     return () => window.removeEventListener(EVENT, onOpen);
-  }, []);
+  }, [projects, router]);
 
   useEffect(() => {
     if (!open) return;

@@ -25,7 +25,7 @@ npm run lint
 
 | Variable | Required | What it does |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | yes (live) | Final domain, e.g. `https://aksbproperties.com`. Used for the sitemap, canonical URLs and social previews. |
+| `NEXT_PUBLIC_SITE_URL` | yes (live) | Final domain, e.g. `https://aksbproperties.com`. Used for the sitemap, canonical URLs and social previews. On Vercel it falls back to the project's production URL until a domain is set. |
 | `ADMIN_SECRET` | **yes (live)** | Long random string that signs the login cookie. Make one with `openssl rand -hex 32`. In production the dashboard **refuses to log in** if this is missing or still the example value. |
 | `ADMIN_PASSWORD` | no | First dashboard password only. Once the password is changed in the dashboard, this is ignored. |
 | `SMTP_HOST` / `SMTP_PORT` | for email | `smtp.gmail.com` / `465` |

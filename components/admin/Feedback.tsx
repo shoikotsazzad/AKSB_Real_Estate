@@ -88,7 +88,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
             <div className="mt-6 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => close(false)} className="min-h-11 rounded-full border border-line text-sm font-medium hover:bg-mist">Cancel</button>
               <button ref={confirmBtn} type="button" onClick={() => close(true)}
-                className={`min-h-11 rounded-full text-sm font-medium text-white ${dialog.danger ? "bg-danger hover:brightness-110" : "bg-ink hover:bg-accent-hover"}`}>
+                className={`min-h-11 rounded-full text-sm font-medium text-white ${dialog.danger ? "bg-danger hover:brightness-110" : "bg-accent hover:bg-accent-hover"}`}>
                 {dialog.confirm ?? "Confirm"}
               </button>
             </div>

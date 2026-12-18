@@ -3,19 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Mail, Menu, Phone, X } from "lucide-react";
+import { Phone } from "lucide-react";
 import type { Photo } from "@/lib/types";
-import { telHref } from "@/lib/format";
+import { telHref, waHref } from "@/lib/format";
 import { buttonClass } from "@/components/ui/Button";
 import { Logo } from "./Logo";
 import { openEnquiry } from "./Enquiry";
+import { WhatsAppIcon } from "./FloatingActions";
 import { NAV } from "@/lib/nav";
 
-
-export function Navbar({ name, logo, phone, email }: { name: string; logo?: Photo; phone: string; email: string }) {
+/**
+ * Desktop / tablet (md+): logo left, pill links, phone + "Book a Site Visit".
+ * Phone: app-style top bar, logo centred, WhatsApp and Call as small icon
+ * buttons either side. Page navigation lives in the bottom bar (BottomNav).
+ */
+export function Navbar({ name, logo, phone, whatsapp }: { name: string; logo?: Photo; phone: string; whatsapp: string }) {
   const pathname = usePathname();
-  const [openOn, setOpenOn] = useState<string | null>(null);
-  const open = openOn === pathname; // closes automatically on navigation
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -25,14 +28,9 @@ export function Navbar({ name, logo, phone, email }: { name: string; logo?: Phot
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenOn(null);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
   const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const iconBtn =
+    "inline-flex h-10 w-10 items-center justify-center rounded-full ring-1 transition active:scale-95 md:hidden";
 
   return (
     <header
@@ -40,10 +38,22 @@ export function Navbar({ name, logo, phone, email }: { name: string; logo?: Phot
         scrolled ? "border-b border-line bg-bg/85 shadow-[0_1px_0_rgba(0,0,0,0.02)] backdrop-blur-md" : "border-b border-transparent bg-bg"
       }`}
     >
-      <nav className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-20 lg:px-8" aria-label="Main">
-        <Link href="/" className="rounded-lg" aria-label={`${name} home`}>
+      <nav
+        className="mx-auto grid h-14 w-full max-w-7xl grid-cols-[2.5rem_1fr_2.5rem] items-center gap-2 px-4 sm:px-6 md:flex md:h-16 md:justify-between lg:h-20 lg:px-8"
+        aria-label="Main"
+      >
+        <a href={waHref(whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"
+          className={`${iconBtn} bg-mint text-moss ring-sage/40`}>
+          <WhatsAppIcon className="h-[18px] w-[18px]" />
+        </a>
+
+        <Link href="/" className="justify-self-center rounded-lg" aria-label={`${name} home`}>
           <Logo name={name} logo={logo} />
         </Link>
+
+        <a href={telHref(phone)} aria-label={`Call ${phone}`} className={`${iconBtn} justify-self-end bg-accent text-white ring-accent`}>
+          <Phone className="h-4 w-4" aria-hidden />
+        </a>
 
         <ul className="hidden items-center gap-1 rounded-full border border-line bg-surface/70 p-1 md:flex">
           {NAV.map((item) => (
@@ -51,8 +61,8 @@ export function Navbar({ name, logo, phone, email }: { name: string; logo?: Phot
               <Link
                 href={item.href}
                 aria-current={active(item.href) ? "page" : undefined}
-                className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium transition ${
-                  active(item.href) ? "bg-ink text-white" : "text-ink/75 hover:bg-mist hover:text-ink"
+                className={`inline-flex min-h-10 items-center rounded-full px-3.5 text-sm font-medium transition lg:px-4 ${
+                  active(item.href) ? "bg-accent text-white shadow-sm" : "text-ink/75 hover:bg-mist hover:text-moss"
                 }`}
               >
                 {item.label}
@@ -62,65 +72,14 @@ export function Navbar({ name, logo, phone, email }: { name: string; logo?: Phot
         </ul>
 
         <div className="hidden items-center gap-2 md:flex">
-          <a href={telHref(phone)} className="hidden items-center gap-2 px-3 text-sm font-medium text-ink/80 hover:text-ink lg:inline-flex">
+          <a href={telHref(phone)} className="hidden items-center gap-2 px-3 text-sm font-medium text-ink/80 hover:text-moss lg:inline-flex">
             <Phone className="h-4 w-4" aria-hidden /> {phone}
           </a>
           <button type="button" className={buttonClass("primary")} onClick={() => openEnquiry()}>
             Book a Site Visit
           </button>
         </div>
-
-        <button
-          type="button"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface md:hidden"
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpenOn(open ? null : pathname)}
-        >
-          {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
-        </button>
       </nav>
-
-      {open && (
-        <div id="mobile-menu" className="fixed inset-0 top-16 z-50 flex animate-fade-in flex-col overflow-y-auto bg-bg md:hidden">
-          <ul className="flex flex-col px-5 pt-4">
-            {NAV.map((item, i) => (
-              <li key={item.href} className="animate-slide-up" style={{ animationDelay: `${i * 50}ms` }}>
-                <Link
-                  href={item.href}
-                  onClick={() => setOpenOn(null)}
-                  aria-current={active(item.href) ? "page" : undefined}
-                  className="flex min-h-16 items-center justify-between border-b border-line font-display text-3xl"
-                >
-                  <span className={active(item.href) ? "text-ink" : "text-ink/70"}>{item.label}</span>
-                  <ArrowUpRight className="h-5 w-5 text-muted" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-auto space-y-3 p-5 pb-28">
-            <button
-              type="button"
-              className={buttonClass("primary", "lg", "w-full")}
-              onClick={() => {
-                setOpenOn(null);
-                openEnquiry();
-              }}
-            >
-              Book a Site Visit
-            </button>
-            <div className="grid grid-cols-2 gap-3">
-              <a href={telHref(phone)} className={buttonClass("secondary", "lg")}>
-                <Phone className="h-4 w-4" aria-hidden /> Call
-              </a>
-              <a href={`mailto:${email}`} className={buttonClass("secondary", "lg")}>
-                <Mail className="h-4 w-4" aria-hidden /> Email
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
     </header>
   );
 }

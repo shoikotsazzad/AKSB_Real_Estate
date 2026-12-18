@@ -11,7 +11,7 @@ export function Stars({ rating, className = "h-4 w-4" }: { rating: number; class
   return (
     <span className="flex items-center gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} className={`${className} ${i <= Math.round(rating) ? "fill-ink text-ink" : "text-soft"}`} aria-hidden />
+        <Star key={i} className={`${className} ${i <= Math.round(rating) ? "fill-sage text-sage" : "text-soft"}`} aria-hidden />
       ))}
     </span>
   );
@@ -41,25 +41,28 @@ export function ReviewsSlider({ reviews }: { reviews: Review[] }) {
   }
 
   return (
-    <div role="region" aria-roledescription="carousel" aria-label="Customer reviews">
-      <div ref={ref} className="overflow-hidden">
-        <div className="-ml-4 flex touch-pan-y">
+    <div role="region" aria-roledescription="carousel" aria-label="Customer reviews" className="flex h-full flex-col">
+      <div ref={ref} className="h-full overflow-hidden">
+        <div className="-ml-3 flex h-full touch-pan-y sm:-ml-4">
           {reviews.map((r, i) => (
-            <div key={r.id} className={`min-w-0 shrink-0 basis-full pl-4 ${reviews.length > 1 ? "md:basis-1/2" : ""}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${reviews.length}`}>
-              <figure className="flex h-full flex-col rounded-3xl bg-surface p-6 ring-1 ring-line sm:p-8">
-                <Quote className="h-8 w-8 text-soft" aria-hidden />
-                <blockquote className="mt-4 flex-1 text-base leading-relaxed text-ink/85 sm:text-lg">“{r.comment}”</blockquote>
-                <figcaption className="mt-6 flex items-center justify-between gap-4 border-t border-line pt-5">
-                  <span className="flex items-center gap-3">
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-mist text-sm font-semibold" aria-hidden>
+            <div key={r.id} className={`min-w-0 shrink-0 pl-3 sm:pl-4 ${reviews.length > 1 ? "basis-[86%] sm:basis-full md:basis-1/2" : "basis-full"}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${reviews.length}`}>
+              <figure className="flex h-full flex-col rounded-3xl bg-surface p-4 ring-1 ring-line transition duration-300 hover:shadow-[0_24px_50px_-30px_rgba(5,31,32,0.45)] hover:ring-sage sm:rounded-[2rem] sm:p-10">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-mint text-moss sm:h-12 sm:w-12 sm:rounded-2xl"><Quote className="h-4 w-4 sm:h-6 sm:w-6" aria-hidden /></span>
+                  <span className="sm:hidden"><Stars rating={r.rating} className="h-3.5 w-3.5" /></span>
+                </div>
+                <blockquote className="mt-3 flex-1 font-display text-[15px] leading-snug text-ink sm:mt-6 sm:text-2xl">“{r.comment}”</blockquote>
+                <figcaption className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3 sm:mt-6 sm:gap-4 sm:pt-5">
+                  <span className="flex items-center gap-2.5 sm:gap-3">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-moss text-[11px] font-semibold text-white sm:h-11 sm:w-11 sm:text-sm" aria-hidden>
                       {initials(r.name) || "C"}
                     </span>
                     <span>
-                      <span className="block font-medium">{r.name}</span>
-                      <span className="text-xs text-muted">Homeowner</span>
+                      <span className="block text-sm font-medium sm:text-base">{r.name}</span>
+                      <span className="block text-[11px] text-muted sm:text-xs">Homeowner</span>
                     </span>
                   </span>
-                  <Stars rating={r.rating} />
+                  <span className="hidden sm:block"><Stars rating={r.rating} /></span>
                 </figcaption>
               </figure>
             </div>
@@ -67,20 +70,20 @@ export function ReviewsSlider({ reviews }: { reviews: Review[] }) {
         </div>
       </div>
       {snaps.length > 1 && (
-        <div className="mt-6 flex items-center justify-between">
+        <div className="mt-4 flex items-center justify-between sm:mt-6">
           <div className="flex gap-1.5">
             {snaps.map((_, i) => (
               <button key={i} type="button" onClick={() => api?.scrollTo(i)} aria-label={`Go to review ${i + 1}`} aria-current={i === index}
                 className="flex h-8 items-center">
-                <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === index ? "w-8 bg-ink" : "w-3 bg-soft"}`} />
+                <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === index ? "w-8 bg-moss" : "w-3 bg-soft"}`} />
               </button>
             ))}
           </div>
           <div className="flex gap-2">
-            <button type="button" onClick={prev} aria-label="Previous review" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface transition hover:border-ink/40">
+            <button type="button" onClick={prev} aria-label="Previous review" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface transition hover:border-moss hover:text-moss">
               <ArrowLeft className="h-4 w-4" aria-hidden />
             </button>
-            <button type="button" onClick={next} aria-label="Next review" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-ink text-white transition hover:bg-accent-hover">
+            <button type="button" onClick={next} aria-label="Next review" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-accent text-white transition hover:bg-accent-hover">
               <ArrowRight className="h-4 w-4" aria-hidden />
             </button>
           </div>

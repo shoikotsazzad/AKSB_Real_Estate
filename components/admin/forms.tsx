@@ -120,10 +120,10 @@ export function BannerForm({ banner }: { banner: Banner }) {
             <div className="p-4">
               {b.title && <p className="font-display text-lg leading-tight">{b.title}</p>}
               {b.text && <p className="mt-1 text-xs text-muted">{b.text}</p>}
-              {b.ctaLabel && <span className="mt-3 flex min-h-9 items-center justify-center rounded-full bg-ink text-xs font-medium text-white">{b.ctaLabel}</span>}
+              {b.ctaLabel && <span className="mt-3 flex min-h-9 items-center justify-center rounded-full bg-accent text-xs font-medium text-white">{b.ctaLabel}</span>}
             </div>
           )}
-          <div className="h-1 bg-mist"><div className="h-1 w-2/3 bg-ink" /></div>
+          <div className="h-1 bg-mist"><div className="h-1 w-2/3 bg-gradient-to-r from-moss to-sage" /></div>
         </div>
         <p className="mt-4 text-center text-xs text-muted">{b.enabled ? `Live · closes after ${b.seconds}s` : "Turned off"}</p>
       </Card>

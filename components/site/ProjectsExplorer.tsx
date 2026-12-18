@@ -62,12 +62,12 @@ export function ProjectsExplorer({
   }, [byLocation, tab, sort]);
 
   const locName = (id: string) => locations.find((l) => l.id === id)?.name ?? "Dhaka";
-  const select = "h-12 w-full appearance-none rounded-full border border-line bg-surface pr-10 pl-5 text-sm font-medium outline-none transition focus:border-ink/50";
+  const select = "h-11 w-full appearance-none rounded-full border border-line bg-surface pr-9 pl-4 text-[13px] font-medium outline-none transition focus:border-moss sm:h-12 sm:pr-10 sm:pl-5 sm:text-sm";
 
   return (
     <div>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div role="tablist" aria-label="Project status" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <div className="flex flex-col gap-2.5 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div role="tablist" aria-label="Project status" className="grid grid-cols-4 gap-1.5 sm:flex sm:gap-2">
           {(["all", ...STATUSES] as Tab[]).map((t) => (
             <button
               key={t}
@@ -78,17 +78,17 @@ export function ProjectsExplorer({
                 setTab(t);
                 sync({ status: t });
               }}
-              className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-5 text-sm font-medium transition ${
-                tab === t ? "bg-ink text-white shadow-sm" : "bg-surface text-ink/75 ring-1 ring-line hover:text-ink hover:ring-ink/30"
+              className={`inline-flex min-h-11 min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11.5px] leading-tight font-medium transition sm:flex-row sm:gap-2 sm:rounded-full sm:px-5 sm:py-0 sm:text-sm ${
+                tab === t ? "bg-accent text-white shadow-sm" : "bg-surface text-ink/75 ring-1 ring-line hover:text-moss hover:ring-sage"
               }`}
             >
               {t === "all" ? "All" : STATUS_LABEL[t]}
-              <span className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${tab === t ? "bg-white/15" : "bg-mist"}`}>{counts[t]}</span>
+              <span className={`rounded-full px-1.5 text-[10px] tabular-nums sm:px-2 sm:py-0.5 sm:text-xs ${tab === t ? "bg-white/15" : "bg-mist"}`}>{counts[t]}</span>
             </button>
           ))}
         </div>
 
-        <div className="grid grid-cols-2 gap-3 lg:w-[440px]">
+        <div className="grid grid-cols-2 gap-1.5 sm:gap-3 lg:w-[440px]">
           <label className="relative">
             <span className="sr-only">Filter by location</span>
             <select
@@ -129,7 +129,7 @@ export function ProjectsExplorer({
         </div>
       </div>
 
-      <p className="mt-6 text-sm text-muted" aria-live="polite">
+      <p className="mt-4 text-xs text-muted sm:mt-6 sm:text-sm" aria-live="polite">
         Showing {shown.length} {shown.length === 1 ? "project" : "projects"}
         {location ? ` in ${locName(location)}` : ""}
       </p>
@@ -141,7 +141,7 @@ export function ProjectsExplorer({
           <p className="mt-2 max-w-md text-muted">Try another status or location, or see every project.</p>
           <button
             type="button"
-            className="mt-6 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-white"
+            className="mt-6 inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-sm font-medium text-white hover:bg-accent-hover"
             onClick={() => {
               setTab("all");
               setLocation("");
@@ -152,7 +152,7 @@ export function ProjectsExplorer({
           </button>
         </div>
       ) : (
-        <div id="projects-grid" role="tabpanel" className="mt-6 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div id="projects-grid" role="tabpanel" className="mt-4 grid gap-x-5 gap-y-8 sm:mt-6 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-3 xl:grid-cols-4">
           {shown.map((p, i) => (
             <div key={p.id} className="animate-slide-up" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
               <ProjectCard project={p} location={locName(p.locationId)} priority={i < 4} />
