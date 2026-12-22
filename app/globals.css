@@ -19,12 +19,14 @@
   --color-moss: #235347;
   --color-sage: #8eb69b;
   --color-mint: #daf1de;
+  /* Flat gold from the logomark. `gold` for light backgrounds, `gold-light` on dark green. */
+  --color-gold: #b7862b;
+  --color-gold-light: #d8b04f;
   --color-danger: #b42318;
   --color-success: #2f6f4e;
   --color-warn: #8a5a00;
 
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-heading), ui-serif, Georgia, serif;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-fade-in: fade-in 0.25s var(--ease-out-soft) both;
@@ -48,6 +50,14 @@
     from { transform: translateX(-100%); }
     to { transform: none; }
   }
+}
+
+/* Headings: Inter with tight tracking. Weight scale: h1 bold (font-bold),
+   other headings semibold (default here), labels medium, body regular. */
+@utility font-display {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.028em;
 }
 
 /* "Sage": lighter, airier greens. */
@@ -148,16 +158,34 @@ body {
 }
 
 /* Leaflet: keep map controls under site overlays. */
+.leaflet-container,
+.leaflet-container :is(.leaflet-bar a, .leaflet-bar a span, .leaflet-tooltip) {
+  font-family: var(--font-sans) !important;
+}
 .leaflet-container {
-  font-family: var(--font-sans);
   z-index: 0;
 }
 /* Green-tinted map to match the palette (OpenStreetMap tiles). */
 .leaflet-tile-pane {
   filter: grayscale(0.85) sepia(0.25) hue-rotate(85deg) saturate(1.1) brightness(1.03);
 }
-.leaflet-popup-content-wrapper {
-  border-radius: 14px;
+/* Square corners everywhere (only the phone bar WhatsApp button is round). */
+.leaflet-container :is(.leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-bar, .leaflet-bar a) {
+  border-radius: 0 !important;
+}
+/* Office name label: gold on dark green, like the logo. */
+.leaflet-container .office-label {
+  border: 0;
+  border-radius: 0;
+  background: var(--color-forest);
+  color: var(--color-gold-light);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 9px;
+  box-shadow: 0 6px 16px -6px rgb(5 31 32 / 0.6);
+}
+.leaflet-container .office-label::before {
+  border-top-color: var(--color-forest);
 }
 .aksb-pin {
   background: transparent;
@@ -179,4 +207,11 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* Slim always-visible scrollbar, so a scrolling list shows there is more below. */
+@utility thin-scrollbar {
+  &::-webkit-scrollbar { width: 12px; }
+  &::-webkit-scrollbar-track { background: var(--color-line); background-clip: content-box; border-left: 8px solid transparent; }
+  &::-webkit-scrollbar-thumb { background: var(--color-moss); background-clip: content-box; border-left: 8px solid transparent; }
 }

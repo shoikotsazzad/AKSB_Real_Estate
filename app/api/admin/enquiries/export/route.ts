@@ -3,7 +3,7 @@ import { listEnquiries } from "@/lib/repo/enquiries";
 
 const cell = (v: unknown) => {
   let t = String(v ?? "");
-  if (/^[=+\-@]/.test(t)) t = `'${t}`; // stop spreadsheet formula injection
+  if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`; // stop spreadsheet formula injection
   return `"${t.replace(/"/g, '""')}"`;
 };
 

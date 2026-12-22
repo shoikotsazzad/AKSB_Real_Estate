@@ -107,20 +107,20 @@ export function BannerForm({ banner }: { banner: Banner }) {
       </div>
 
       <Card title="Preview" className="h-fit xl:sticky xl:top-4">
-        <div className="relative mx-auto max-w-xs overflow-hidden rounded-3xl bg-surface shadow-xl ring-1 ring-line">
-          <span className="absolute top-2 right-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow"><X className="h-4 w-4" aria-hidden /></span>
+        <div className="relative mx-auto max-w-xs overflow-hidden bg-surface shadow-xl ring-1 ring-line">
+          <span className="absolute top-2 right-2 z-10 inline-flex h-8 w-8 items-center justify-center bg-white/90 shadow"><X className="h-4 w-4" aria-hidden /></span>
           {b.image ? (
             <div className="relative bg-mist" style={{ aspectRatio: `${b.image.w} / ${b.image.h}` }}>
               <Image src={b.image.url} alt="" fill sizes="320px" className="object-contain" />
             </div>
           ) : (
-            <div className="flex h-28 items-end bg-gradient-to-br from-ink to-[#235347] p-4"><span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] text-white">Latest Offer</span></div>
+            <div className="flex h-28 items-end bg-gradient-to-br from-ink to-[#235347] p-4"><span className="bg-white/15 px-2.5 py-0.5 text-[10px] text-white">Latest Offer</span></div>
           )}
           {(b.title || b.text || b.ctaLabel) && (
             <div className="p-4">
               {b.title && <p className="font-display text-lg leading-tight">{b.title}</p>}
               {b.text && <p className="mt-1 text-xs text-muted">{b.text}</p>}
-              {b.ctaLabel && <span className="mt-3 flex min-h-9 items-center justify-center rounded-full bg-accent text-xs font-medium text-white">{b.ctaLabel}</span>}
+              {b.ctaLabel && <span className="mt-3 flex min-h-9 items-center justify-center bg-accent text-xs font-medium text-white">{b.ctaLabel}</span>}
             </div>
           )}
           <div className="h-1 bg-mist"><div className="h-1 w-2/3 bg-gradient-to-r from-moss to-sage" /></div>
@@ -236,9 +236,9 @@ export function SettingsForm({ settings }: { settings: Settings }) {
           <Card title="Colour palette" text="Variations within the brand's green reference palette.">
             <div role="radiogroup" aria-label="Colour palette" className="grid gap-2 sm:grid-cols-3">
               {PALETTES.map((p) => (
-                <label key={p.id} className={`cursor-pointer rounded-2xl p-3 ring-1 transition ${s.palette === p.id ? "ring-2 ring-ink" : "ring-line hover:ring-ink/30"}`}>
+                <label key={p.id} className={`cursor-pointer p-3 ring-1 transition ${s.palette === p.id ? "ring-2 ring-ink" : "ring-line hover:ring-ink/30"}`}>
                   <input type="radio" name="palette" className="sr-only" checked={s.palette === p.id} onChange={() => d.setV({ ...s, palette: p.id })} />
-                  <span className="flex overflow-hidden rounded-lg">{p.colors.map((c) => <span key={c} className="h-8 flex-1" style={{ background: c }} />)}</span>
+                  <span className="flex overflow-hidden">{p.colors.map((c) => <span key={c} className="h-8 flex-1" style={{ background: c }} />)}</span>
                   <span className="mt-2 block text-sm font-medium">{p.name}</span>
                 </label>
               ))}
@@ -255,7 +255,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
           </Card>
           <Card title="Backup & data" text="There is no database: download a backup before big changes or before moving hosting.">
             <div className="flex flex-wrap gap-2">
-              <a href="/api/admin/backup" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-medium ring-1 ring-line hover:ring-ink/30">
+              <a href="/api/admin/backup" className="inline-flex min-h-11 items-center gap-2 bg-surface px-4 text-sm font-medium ring-1 ring-line hover:ring-ink/30">
                 <Download className="h-4 w-4" aria-hidden /> Download backup
               </a>
               <Btn variant="secondary" onClick={() => file.current?.click()} loading={busy}><Upload className="h-4 w-4" aria-hidden /> Restore backup</Btn>

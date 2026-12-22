@@ -49,7 +49,8 @@ export function CountUp({ value, duration = 1400, className = "" }: { value: str
         })}${parsed.suffix}`;
 
   return (
-    <span ref={ref} className={`tabular-nums ${className}`} aria-label={value}>
+    <span ref={ref} className={`tabular-nums ${className}`}>
+      <span className="sr-only">{value}</span>
       <span aria-hidden>{shown}</span>
     </span>
   );

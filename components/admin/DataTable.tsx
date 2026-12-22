@@ -63,7 +63,7 @@ export function DataTable<T extends { id: string }>({
     setSort((s) => (s?.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" }));
 
   return (
-    <div className="rounded-3xl bg-surface ring-1 ring-line">
+    <div className="bg-surface ring-1 ring-line">
       <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between">
         <label className="relative w-full sm:max-w-xs">
           <span className="sr-only">Search</span>
@@ -133,11 +133,11 @@ export function DataTable<T extends { id: string }>({
           </span>
           <div className="flex gap-1">
             <button type="button" onClick={() => setPage(current - 1)} disabled={current === 0} aria-label="Previous page"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-line disabled:opacity-40">
+              className="inline-flex h-9 w-9 items-center justify-center ring-1 ring-line disabled:opacity-40">
               <ChevronLeft className="h-4 w-4" aria-hidden />
             </button>
             <button type="button" onClick={() => setPage(current + 1)} disabled={current >= pages - 1} aria-label="Next page"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-line disabled:opacity-40">
+              className="inline-flex h-9 w-9 items-center justify-center ring-1 ring-line disabled:opacity-40">
               <ChevronRight className="h-4 w-4" aria-hidden />
             </button>
           </div>

@@ -1,7 +1,7 @@
 // Server-side checks for dashboard saves. Coerces each section to the expected shape
 // and returns readable errors. Never trust the browser.
 import type { Banner, Content, ContentSection, Leader, Location, PageContent, Partner, Photo, Project, Review, Settings, Stats } from "./types";
-import { STATUSES } from "./types";
+import { PROJECT_COLORS, STATUSES } from "./types";
 import { EMAIL, isLat, isLng, slugify } from "./validate";
 import { seed } from "@/data/seed";
 
@@ -37,6 +37,7 @@ function projects(v: unknown, c: Content): Result<Project[]> {
     slugs.add(slug);
     const status = s(o.status) as Project["status"];
     if (!STATUSES.includes(status)) return { ok: false, error: `${name}: choose a status.` };
+    const color = PROJECT_COLORS.find((x) => x === o.color);
     const locationId = s(o.locationId, 100);
     if (!locIds.has(locationId)) return { ok: false, error: `${name}: choose a location.` };
     const sizeMin = Math.round(n(o.sizeMin));
@@ -55,6 +56,7 @@ function projects(v: unknown, c: Content): Result<Project[]> {
       locationId,
       address: s(o.address, 200),
       status,
+      ...(color && { color }),
       sizeMin,
       sizeMax,
       storeys: s(o.storeys, 40) || "—",
@@ -192,8 +194,6 @@ function pages(v: unknown): Result<PageContent> {
   // Optional images that the seed template does not carry.
   value.hero.image = photo(obj(o.hero).image);
   value.about.image = photo(obj(o.about).image);
-  value.blocks.care.image = photo(obj(obj(o.blocks).care).image);
-  value.blocks.quality.image = photo(obj(obj(o.blocks).quality).image);
   if (!value.hero.headline) return { ok: false, error: "The hero headline cannot be empty." };
   if (value.about.story.length === 0) return { ok: false, error: "Our Story needs at least one paragraph." };
   return { ok: true, value };

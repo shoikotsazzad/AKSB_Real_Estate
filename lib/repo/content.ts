@@ -5,18 +5,20 @@ import { cache } from "react";
 import { connection } from "next/server";
 import { storage } from "@/lib/store";
 import { seed } from "@/data/seed";
-import type { Content, ContentSection } from "@/lib/types";
+import type { Content } from "@/lib/types";
 
 const KEY = "content";
 
 /** Fill keys added after the store was first written, so old stores keep working. */
-function withDefaults(c: Partial<Content>): Content {
+export function withDefaults(c: Partial<Content>): Content {
   return {
     ...seed,
     ...c,
     stats: { ...seed.stats, ...c.stats },
     banner: { ...seed.banner, ...c.banner },
-    pages: { ...seed.pages, ...c.pages } as Content["pages"],
+    pages: Object.fromEntries(
+      Object.entries(seed.pages).map(([k, v]) => [k, { ...v, ...c.pages?.[k as keyof Content["pages"]] }]),
+    ) as unknown as Content["pages"],
     settings: {
       ...seed.settings,
       ...c.settings,
@@ -29,7 +31,7 @@ async function load(): Promise<Content> {
   const store = await storage();
   const saved = await store.readJSON<Content>(KEY);
   if (saved) return withDefaults(saved);
-  await store.writeJSON(KEY, seed);
+  await store.updateJSON<Content>(KEY, (current) => (current ? undefined : seed)); // first run only
   return structuredClone(seed);
 }
 
@@ -42,13 +44,15 @@ export async function getContent(): Promise<Content> {
   return loadOnce();
 }
 
-/** Replace one section. Used by the dashboard API only. */
-export async function saveSection<K extends ContentSection>(section: K, value: Content[K]): Promise<Content> {
+/** Replace one or more sections in a single save. Used by the dashboard API only. */
+export async function saveSections(sections: Partial<Omit<Content, "updatedAt">>): Promise<Content> {
   const store = await storage();
-  const current = await load();
-  const next: Content = { ...current, [section]: value, updatedAt: new Date().toISOString() };
-  await store.writeJSON(KEY, next);
-  return next;
+  let saved!: Content;
+  await store.updateJSON<Content>(KEY, (current) => {
+    saved = { ...withDefaults(current ?? seed), ...sections, updatedAt: new Date().toISOString() };
+    return saved;
+  });
+  return saved;
 }
 
 /** Reset everything to the seed (dashboard → Settings → Reset). */

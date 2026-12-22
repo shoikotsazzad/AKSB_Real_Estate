@@ -4,7 +4,7 @@
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect } from "react";
-import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 
 export type MapPin = {
   id: string;
@@ -15,29 +15,32 @@ export type MapPin = {
   href?: string;
   kind?: "project" | "office";
   active?: boolean;
+  /** Project label colour: pin fill and outline. */
+  color?: string;
+  edge?: string;
 };
 
-const pinSvg = (fill: string, ring: string, size: number) => `
+const pinSvg = (fill: string, ring: string, dot: string, size: number) => `
 <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size * 1.3}" viewBox="0 0 30 39">
   <path d="M15 38s13-12.6 13-23A13 13 0 0 0 2 15c0 10.4 13 23 13 23z" fill="${fill}" stroke="${ring}" stroke-width="2"/>
-  <circle cx="15" cy="15" r="5" fill="${ring}"/>
+  <circle cx="15" cy="15" r="5" fill="${dot}"/>
 </svg>`;
 
+// Head office: gold pin with a small building. On top of every pin except the selected project.
 const officeSvg = `
-<svg xmlns="http://www.w3.org/2000/svg" width="38" height="44" viewBox="0 0 38 44">
-  <rect x="1" y="1" width="36" height="34" rx="10" fill="#ffffff" stroke="#051f20" stroke-width="2"/>
-  <path d="M19 43l-6-8h12z" fill="#051f20"/>
-  <g fill="#051f20"><rect x="10" y="15" width="5" height="13" rx="1"/><rect x="16.5" y="9" width="5" height="19" rx="1"/><rect x="23" y="12" width="5" height="16" rx="1"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="42" height="55" viewBox="0 0 42 55">
+  <path d="M21 53.5s18-17.6 18-32.2A18 18 0 0 0 3 21.3C3 35.9 21 53.5 21 53.5z" fill="#c2933a" stroke="#ffffff" stroke-width="2.5"/>
+  <g fill="#ffffff"><rect x="12.5" y="18" width="4.5" height="11"/><rect x="18.75" y="12" width="4.5" height="17"/><rect x="25" y="15" width="4.5" height="14"/></g>
 </svg>`;
 
 function icon(pin: MapPin) {
   if (pin.kind === "office") {
-    return L.divIcon({ className: "aksb-pin", html: officeSvg, iconSize: [38, 44], iconAnchor: [19, 43], popupAnchor: [0, -40] });
+    return L.divIcon({ className: "aksb-pin", html: officeSvg, iconSize: [42, 55], iconAnchor: [21, 54], popupAnchor: [0, -50] });
   }
-  const size = pin.active ? 36 : 28;
+  const size = pin.active ? 40 : 28;
   return L.divIcon({
     className: "aksb-pin",
-    html: pinSvg(pin.active ? "#051f20" : "#235347", "#ffffff", size),
+    html: pinSvg(pin.color ?? (pin.active ? "#051f20" : "#235347"), pin.edge ?? "#ffffff", pin.edge ?? "#ffffff", size),
     iconSize: [size, size * 1.3],
     iconAnchor: [size / 2, size * 1.3],
     popupAnchor: [0, -size * 1.2],
@@ -65,11 +68,14 @@ export default function LeafletMap({
   pins,
   zoom = 14,
   onPick,
+  onSelect,
   className = "",
 }: {
   pins: MapPin[];
   zoom?: number;
   onPick?: (lat: number, lng: number) => void;
+  /** Called when a pin is clicked on a view-only map. */
+  onSelect?: (id: string) => void;
   className?: string;
 }) {
   const center: [number, number] = pins[0] ? [pins[0].lat, pins[0].lng] : [23.8103, 90.4125];
@@ -87,14 +93,18 @@ export default function LeafletMap({
           key={pin.id}
           position={[pin.lat, pin.lng]}
           icon={icon(pin)}
+          zIndexOffset={pin.active ? 2000 : pin.kind === "office" ? 1000 : 0}
           title={pin.title}
           draggable={Boolean(onPick)}
-          eventHandlers={onPick ? { dragend: (e) => { const ll = (e.target as L.Marker).getLatLng(); onPick(ll.lat, ll.lng); } } : undefined}
+          eventHandlers={onPick ? { dragend: (e) => { const ll = (e.target as L.Marker).getLatLng(); onPick(ll.lat, ll.lng); } } : onSelect ? { click: () => onSelect(pin.id) } : undefined}
         >
+          {!onPick && pin.kind === "office" && (
+            <Tooltip permanent direction="top" offset={[0, -54]} className="office-label">{pin.title}</Tooltip>
+          )}
           {!onPick && (
             <Popup>
               <div style={{ minWidth: 160 }}>
-                <strong style={{ display: "block", fontSize: 14 }}>{pin.title}</strong>
+                <strong style={{ display: "block", fontSize: 14, color: pin.kind === "office" ? "#8a6216" : undefined }}>{pin.title}</strong>
                 {pin.subtitle && <span style={{ color: "#4b6660", fontSize: 12 }}>{pin.subtitle}</span>}
                 {pin.href && (
                   <a href={pin.href} style={{ display: "block", marginTop: 6, color: "#051f20", fontWeight: 600 }}>

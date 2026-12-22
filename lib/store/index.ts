@@ -7,6 +7,8 @@ import "server-only";
 export interface Storage {
   readJSON<T>(key: string): Promise<T | null>;
   writeJSON(key: string, value: unknown): Promise<void>;
+  /** Safe read-change-write: saves at the same moment never lose each other. Return undefined to leave it unchanged. */
+  updateJSON<T>(key: string, change: (current: T | null) => T | undefined): Promise<void>;
   /** Save a file and return its public URL. */
   putFile(name: string, data: Buffer, contentType: string): Promise<string>;
   /** Delete a file previously returned by putFile (ignores unknown URLs). */

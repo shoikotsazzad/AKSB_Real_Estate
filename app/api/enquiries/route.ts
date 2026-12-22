@@ -5,26 +5,20 @@ import { validateEnquiry } from "@/lib/validate";
 import { getContent } from "@/lib/repo/content";
 import { addEnquiry, updateEnquiry } from "@/lib/repo/enquiries";
 import { sendEnquiryEmail } from "@/lib/mail";
+import { clientIp, rateLimiter } from "@/lib/rateLimit";
 import { SITE_URL } from "@/lib/seo";
 import type { Enquiry } from "@/lib/types";
 
-// Light in-memory rate limit: 5 enquiries per IP per 10 minutes (per server instance).
-const hits = new Map<string, number[]>();
-const WINDOW = 10 * 60 * 1000;
-const LIMIT = 5;
-function limited(ip: string) {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW);
-  recent.push(now);
-  hits.set(ip, recent);
-  return recent.length > LIMIT;
-}
+// 5 enquiries per IP per 10 minutes.
+const sends = rateLimiter(5, 10 * 60 * 1000);
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
-  if (limited(ip)) {
+  const ip = clientIp(request);
+  if (sends.blocked(ip)) {
     return Response.json({ ok: false, error: "Too many enquiries. Please try again later or call us." }, { status: 429 });
   }
+
+  sends.hit(ip);
 
   let body: unknown;
   try {

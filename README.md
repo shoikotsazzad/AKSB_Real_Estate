@@ -27,7 +27,7 @@ npm run lint
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | yes (live) | Final domain, e.g. `https://aksbproperties.com`. Used for the sitemap, canonical URLs and social previews. On Vercel it falls back to the project's production URL until a domain is set. |
 | `ADMIN_SECRET` | **yes (live)** | Long random string that signs the login cookie. Make one with `openssl rand -hex 32`. In production the dashboard **refuses to log in** if this is missing or still the example value. |
-| `ADMIN_PASSWORD` | no | First dashboard password only. Once the password is changed in the dashboard, this is ignored. |
+| `ADMIN_PASSWORD` | **yes (live)** | First dashboard password only; pick your own. In production login refuses to run without it. Once the password is changed in the dashboard, this is ignored. |
 | `SMTP_HOST` / `SMTP_PORT` | for email | `smtp.gmail.com` / `465` |
 | `SMTP_USER` | for email | The Gmail address that sends the email: `aksbpropertiesltd@gmail.com` |
 | `SMTP_PASS` | for email | A Google **App Password** (see below), not the normal Gmail password |
@@ -51,7 +51,7 @@ Each enquiry email has the buyer's details and uses the buyer's email as **Reply
 The Vercel file system is **read-only**, so local-disk storage cannot work there. Use Vercel Blob (it has a free tier):
 1. Import the project in Vercel.
 2. Storage → **Create Blob store** → connect it to the project. This adds `BLOB_READ_WRITE_TOKEN` automatically.
-3. Add `ADMIN_SECRET`, `NEXT_PUBLIC_SITE_URL` and the `SMTP_*` / `ENQUIRY_TO` variables.
+3. Add `ADMIN_SECRET`, `ADMIN_PASSWORD` (your own first password; login refuses to run without it), `NEXT_PUBLIC_SITE_URL` and the `SMTP_*` / `ENQUIRY_TO` variables.
 4. Deploy. On the first visit the starting data is written to Blob.
 
 Content files are public in Blob, just like the website itself. Enquiries and the password hash live under a folder whose name comes from `ADMIN_SECRET`, so nobody can guess the address. Because of that, **keep `ADMIN_SECRET` the same once the site is live**: changing it hides the saved enquiries and resets the password to `ADMIN_PASSWORD`.
@@ -64,10 +64,10 @@ Dashboard → Site Settings → **Download backup** saves all content as JSON, a
 
 ## Dashboard features
 - **Overview**: project counts, enquiries this week, recent enquiries, enquiries by project, and a warning while sample data remains.
-- **Projects**: table with search, sort and pages. Add, edit, duplicate, delete and change status inline, and reorder. The project form covers photo upload (compressed in the browser), drag-and-drop reorder, cover photo, a map pin (click, drag or type coordinates) and features.
+- **Projects**: table with search, sort and pages. Add, edit, duplicate, delete and change status inline, and reorder. The project form covers a label colour (Yellow, Green, Blue, Royal Purple, Premium Black & Gold; by default it follows the status), photo upload (compressed in the browser), drag-and-drop reorder, cover photo, a map pin (click, drag or type coordinates) and features.
 - **Locations, Reviews** (hide/show), **Partners** (logos), **Leadership** (photos), **Statistics**.
 - **Enquiries**: status filters (New / Contacted / Closed), project filter, detail drawer with Call / WhatsApp / Email buttons, internal notes, delete and CSV export.
-- **Offer Banner**: image, text, button, auto-close seconds, start/end dates and a live preview. A popup shows once per visit with an X button. Changing the banner shows it again to returning visitors.
+- **Offer Banner**: image, text, button, auto-close seconds, start/end dates and a live preview. A popup shows each time the website is opened, closes by itself after the chosen seconds, and has an X button.
 - **Page Content**: text and images for Home, About, Projects and Contact.
 - **Contact Details**: address, phone, WhatsApp, email, hours, office map pin and social links.
 - **Site Settings**: name, tagline, logo, colour palette (3 neutral presets), language, backup/restore, and reset to starting data.
@@ -107,4 +107,4 @@ To move to a database (Postgres, MongoDB…), re-implement those functions with 
 - CSV export is protected against spreadsheet formula injection.
 
 ## Tech
-Next.js 16.5 · React 19 · Tailwind CSS 4 · Embla Carousel · Leaflet + OpenStreetMap (no API key) · dnd-kit · Nodemailer · @vercel/blob · lucide-react. Fonts: Fraunces (headings) and Inter (body).
+Next.js 16.5 · React 19 · Tailwind CSS 4 · Embla Carousel · Leaflet + OpenStreetMap (no API key) · dnd-kit · Nodemailer · @vercel/blob · lucide-react. Font: Inter.

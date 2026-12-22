@@ -87,9 +87,9 @@ export function EnquiriesManager({ enquiries, projects, openId }: { enquiries: E
         <div role="tablist" aria-label="Filter by status" className="no-scrollbar flex gap-2 overflow-x-auto">
           {(["all", ...ENQUIRY_STATUSES] as const).map((s) => (
             <button key={s} role="tab" aria-selected={status === s} onClick={() => setStatus(s)}
-              className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium transition ${status === s ? "bg-accent text-white" : "bg-surface ring-1 ring-line hover:ring-ink/30"}`}>
+              className={`inline-flex min-h-10 shrink-0 items-center gap-2 px-4 text-sm font-medium transition ${status === s ? "bg-accent text-white" : "bg-surface ring-1 ring-line hover:ring-ink/30"}`}>
               {s === "all" ? "All" : LABEL[s]}
-              <span className={`rounded-full px-1.5 text-xs ${status === s ? "bg-white/20" : "bg-mist"}`}>{s === "all" ? enquiries.length : enquiries.filter((e) => e.status === s).length}</span>
+              <span className={`px-1.5 text-xs ${status === s ? "bg-white/20" : "bg-mist"}`}>{s === "all" ? enquiries.length : enquiries.filter((e) => e.status === s).length}</span>
             </button>
           ))}
         </div>
@@ -111,7 +111,7 @@ export function EnquiriesManager({ enquiries, projects, openId }: { enquiries: E
         searchPlaceholder="Search name, phone, message…"
         onRowClick={(e) => setOpenKey(e.id)}
         toolbar={
-          <a href="/api/admin/enquiries/export" download className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-medium ring-1 ring-line hover:ring-ink/30">
+          <a href="/api/admin/enquiries/export" download className="inline-flex min-h-11 items-center gap-2 bg-surface px-4 text-sm font-medium ring-1 ring-line hover:ring-ink/30">
             <Download className="h-4 w-4" aria-hidden /> Export CSV
           </a>
         }
@@ -129,21 +129,21 @@ export function EnquiriesManager({ enquiries, projects, openId }: { enquiries: E
                 <h2 id="enq-title" className="text-lg font-semibold">{open.name}</h2>
                 <p className="text-xs text-muted">{fmtDateTime(open.createdAt)} · from {open.source || "website"}</p>
               </div>
-              <button type="button" autoFocus onClick={() => setOpenKey(null)} aria-label="Close" className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-mist">
+              <button type="button" autoFocus onClick={() => setOpenKey(null)} aria-label="Close" className="inline-flex h-10 w-10 items-center justify-center hover:bg-mist">
                 <X className="h-5 w-5" aria-hidden />
               </button>
             </div>
             <div className="space-y-5 p-5">
               <div className="grid grid-cols-3 gap-2">
-                <a href={telHref(open.phone)} className="flex flex-col items-center gap-1 rounded-2xl bg-surface p-3 text-xs ring-1 ring-line hover:ring-ink/30"><Phone className="h-4 w-4" aria-hidden />Call</a>
+                <a href={telHref(open.phone)} className="flex flex-col items-center gap-1 bg-surface p-3 text-xs ring-1 ring-line hover:ring-ink/30"><Phone className="h-4 w-4" aria-hidden />Call</a>
                 <a href={waHref(bdWa(open.phone), `Hello ${open.name}, thank you for your enquiry${open.projectName ? ` about ${open.projectName}` : ""} with AKSB Properties.`)} target="_blank" rel="noopener noreferrer"
-                  className="flex flex-col items-center gap-1 rounded-2xl bg-surface p-3 text-xs ring-1 ring-line hover:ring-ink/30"><MessageCircle className="h-4 w-4" aria-hidden />WhatsApp</a>
+                  className="flex flex-col items-center gap-1 bg-surface p-3 text-xs ring-1 ring-line hover:ring-ink/30"><MessageCircle className="h-4 w-4" aria-hidden />WhatsApp</a>
                 {open.email ? (
                   <a href={`mailto:${open.email}?subject=${encodeURIComponent(`Your enquiry${open.projectName ? ` about ${open.projectName}` : ""} – AKSB Properties`)}`}
-                    className="flex flex-col items-center gap-1 rounded-2xl bg-surface p-3 text-xs ring-1 ring-line hover:ring-ink/30"><Mail className="h-4 w-4" aria-hidden />Email</a>
-                ) : <span className="flex flex-col items-center gap-1 rounded-2xl p-3 text-xs text-muted ring-1 ring-line"><Mail className="h-4 w-4" aria-hidden />No email</span>}
+                    className="flex flex-col items-center gap-1 bg-surface p-3 text-xs ring-1 ring-line hover:ring-ink/30"><Mail className="h-4 w-4" aria-hidden />Email</a>
+                ) : <span className="flex flex-col items-center gap-1 p-3 text-xs text-muted ring-1 ring-line"><Mail className="h-4 w-4" aria-hidden />No email</span>}
               </div>
-              <dl className="divide-y divide-line rounded-2xl bg-surface px-4 text-sm ring-1 ring-line">
+              <dl className="divide-y divide-line bg-surface px-4 text-sm ring-1 ring-line">
                 {[
                   ["Phone", open.phone],
                   ["Email", open.email ?? "—"],
@@ -155,7 +155,7 @@ export function EnquiriesManager({ enquiries, projects, openId }: { enquiries: E
               </dl>
               <div>
                 <h3 className="mb-1.5 text-sm font-medium">Message</h3>
-                <p className="rounded-2xl bg-surface p-4 text-sm whitespace-pre-wrap ring-1 ring-line">{open.message}</p>
+                <p className="bg-surface p-4 text-sm whitespace-pre-wrap ring-1 ring-line">{open.message}</p>
               </div>
               <div>
                 <label htmlFor="enq-status" className="mb-1.5 block text-sm font-medium">Status</label>

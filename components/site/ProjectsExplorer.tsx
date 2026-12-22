@@ -62,7 +62,7 @@ export function ProjectsExplorer({
   }, [byLocation, tab, sort]);
 
   const locName = (id: string) => locations.find((l) => l.id === id)?.name ?? "Dhaka";
-  const select = "h-11 w-full appearance-none rounded-full border border-line bg-surface pr-9 pl-4 text-[13px] font-medium outline-none transition focus:border-moss sm:h-12 sm:pr-10 sm:pl-5 sm:text-sm";
+  const select = "h-11 w-full appearance-none border border-line bg-surface pr-9 pl-4 text-[13px] font-medium outline-none transition focus:border-moss sm:h-12 sm:pr-10 sm:pl-5 sm:text-sm";
 
   return (
     <div>
@@ -78,12 +78,12 @@ export function ProjectsExplorer({
                 setTab(t);
                 sync({ status: t });
               }}
-              className={`inline-flex min-h-11 min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11.5px] leading-tight font-medium transition sm:flex-row sm:gap-2 sm:rounded-full sm:px-5 sm:py-0 sm:text-sm ${
+              className={`inline-flex min-h-11 min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11.5px] leading-tight font-medium transition sm:flex-row sm:gap-2 sm:px-5 sm:py-0 sm:text-sm ${
                 tab === t ? "bg-accent text-white shadow-sm" : "bg-surface text-ink/75 ring-1 ring-line hover:text-moss hover:ring-sage"
               }`}
             >
               {t === "all" ? "All" : STATUS_LABEL[t]}
-              <span className={`rounded-full px-1.5 text-[10px] tabular-nums sm:px-2 sm:py-0.5 sm:text-xs ${tab === t ? "bg-white/15" : "bg-mist"}`}>{counts[t]}</span>
+              <span className={`px-1.5 text-[10px] tabular-nums sm:px-2 sm:py-0.5 sm:text-xs ${tab === t ? "bg-white/15" : "bg-mist"}`}>{counts[t]}</span>
             </button>
           ))}
         </div>
@@ -129,19 +129,20 @@ export function ProjectsExplorer({
         </div>
       </div>
 
+      <h2 className="sr-only">Project list</h2>
       <p className="mt-4 text-xs text-muted sm:mt-6 sm:text-sm" aria-live="polite">
         Showing {shown.length} {shown.length === 1 ? "project" : "projects"}
         {location ? ` in ${locName(location)}` : ""}
       </p>
 
       {shown.length === 0 ? (
-        <div className="mt-6 flex flex-col items-center rounded-[2rem] border border-dashed border-ink/20 bg-surface px-6 py-16 text-center">
+        <div className="mt-6 flex flex-col items-center border border-dashed border-ink/20 bg-surface px-6 py-16 text-center">
           <SearchX className="h-10 w-10 text-muted" aria-hidden />
           <h2 className="mt-4 font-display text-2xl">No projects match these filters</h2>
           <p className="mt-2 max-w-md text-muted">Try another status or location, or see every project.</p>
           <button
             type="button"
-            className="mt-6 inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-sm font-medium text-white hover:bg-accent-hover"
+            className="mt-6 inline-flex min-h-11 items-center bg-accent px-5 text-sm font-medium text-white hover:bg-accent-hover"
             onClick={() => {
               setTab("all");
               setLocation("");

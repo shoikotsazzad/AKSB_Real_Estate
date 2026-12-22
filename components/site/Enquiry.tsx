@@ -1,41 +1,17 @@
 "use client";
 
-// Enquiry form + global "Book a Site Visit" modal.
-// Any component can open the modal with <EnquireButton> or openEnquiry(projectId).
-// On phones (below md) it opens the /enquire page instead, like an app screen.
-import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { CheckCircle2, Loader2, MessageCircle, X } from "lucide-react";
-import { validateEnquiry, type EnquiryErrors } from "@/lib/validate";
+// Enquiry form (Contact page and project pages). "Book a Site Visit" buttons call the office directly.
+import { usePathname } from "next/navigation";
+import { useId, useRef, useState } from "react";
+import { Check, CheckCircle2, Loader2, MessageCircle } from "lucide-react";
+import { emailError, normalizePhone, phoneError, validateEnquiry, type EnquiryErrors } from "@/lib/validate";
 import { waHref } from "@/lib/format";
 import { buttonClass } from "@/components/ui/Button";
 
-export type ProjectOption = { id: string; name: string; slug?: string };
-
-const EVENT = "aksb:enquire";
-
-export function openEnquiry(projectId?: string) {
-  window.dispatchEvent(new CustomEvent(EVENT, { detail: { projectId } }));
-}
-
-export function EnquireButton({
-  projectId,
-  className,
-  children,
-}: {
-  projectId?: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <button type="button" className={className ?? buttonClass("primary")} onClick={() => openEnquiry(projectId)}>
-      {children}
-    </button>
-  );
-}
+export type ProjectOption = { id: string; name: string };
 
 const field =
-  "peer w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink outline-none transition placeholder:text-muted/70 focus:border-moss focus:ring-4 focus:ring-sage/25 aria-[invalid=true]:border-danger";
+  "peer w-full border border-line bg-surface px-4 py-3 text-base text-ink outline-none transition placeholder:text-muted/70 focus:border-moss focus:ring-4 focus:ring-sage/25 aria-[invalid=true]:border-danger";
 
 export function EnquiryForm({
   projects,
@@ -43,16 +19,12 @@ export function EnquiryForm({
   note,
   whatsapp,
   tone = "light",
-  compact = false,
-  onDone,
 }: {
   projects: ProjectOption[];
   defaultProjectId?: string;
   note: string;
   whatsapp: string;
   tone?: "light" | "dark";
-  compact?: boolean;
-  onDone?: () => void;
 }) {
   const id = useId();
   const pathname = usePathname();
@@ -66,6 +38,24 @@ export function EnquiryForm({
     setValues((v) => ({ ...v, [k]: e.target.value }));
     if (errors[k as keyof EnquiryErrors]) setErrors((er) => ({ ...er, [k]: undefined }));
   };
+
+  // Phone and email are checked when the visitor leaves the field, then live until fixed.
+  const check = { phone: phoneError, email: emailError };
+  const setChecked = (k: "phone" | "email", value: string) => {
+    setValues((v) => ({ ...v, [k]: value }));
+    if (errors[k]) setErrors((er) => ({ ...er, [k]: check[k](value) }));
+  };
+  const onPhone = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const next = normalizePhone(e.target.value).replace(/\D/g, "");
+    // Typing stops at 11 digits. A longer pasted number is kept so the error can explain it.
+    if (next.length > 11 && values.phone.length === 11) return;
+    setChecked("phone", next);
+  };
+  const leave = (k: "phone" | "email") => () => {
+    if (values[k].trim()) setErrors((er) => ({ ...er, [k]: check[k](values[k]) }));
+  };
+  const okMark = (k: "phone" | "email") =>
+    !check[k](values[k]) && <Check className="pointer-events-none absolute top-1/2 right-3.5 h-5 w-5 -translate-y-1/2 text-success" aria-hidden />;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -99,12 +89,12 @@ export function EnquiryForm({
   const dark = tone === "dark";
   const labelCls = `mb-1.5 block text-sm font-medium ${dark ? "text-white/85" : "text-ink"}`;
   const errCls = "mt-1.5 text-sm text-danger";
-  const errDark = dark ? "rounded-md bg-white px-2 py-1 inline-block" : "";
+  const errDark = dark ? "bg-white px-2 py-1 inline-block" : "";
 
   if (state === "sent") {
     const projectName = projects.find((p) => p.id === values.projectId)?.name;
     return (
-      <div className={`animate-pop-in rounded-2xl p-6 text-center ${dark ? "bg-white/5 text-white" : "bg-mist"}`} role="status">
+      <div className={`animate-pop-in p-6 text-center ${dark ? "bg-white/5 text-white" : "bg-mist"}`} role="status">
         <CheckCircle2 className="mx-auto h-12 w-12" strokeWidth={1.5} aria-hidden />
         <h3 className="mt-3 font-display text-2xl">Thank you, {values.name.split(" ")[0]}!</h3>
         <p className={`mt-2 ${dark ? "text-white/70" : "text-muted"}`}>
@@ -119,11 +109,6 @@ export function EnquiryForm({
           >
             <MessageCircle className="h-4 w-4" aria-hidden /> Chat on WhatsApp
           </a>
-          {onDone && (
-            <button type="button" onClick={onDone} className={buttonClass(dark ? "ghost" : "secondary", "md", dark ? "text-white hover:bg-white/10" : "")}>
-              Close
-            </button>
-          )}
         </div>
       </div>
     );
@@ -138,7 +123,7 @@ export function EnquiryForm({
         </label>
       </div>
 
-      <div className={compact ? "grid gap-4" : "grid gap-4 sm:grid-cols-2"}>
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor={`${id}-name`} className={labelCls}>
             Full Name <span aria-hidden>*</span>
@@ -151,23 +136,33 @@ export function EnquiryForm({
           <label htmlFor={`${id}-phone`} className={labelCls}>
             Phone <span aria-hidden>*</span>
           </label>
-          <input id={`${id}-phone`} name="phone" type="tel" inputMode="tel" autoComplete="tel" className={field} value={values.phone} onChange={set("phone")}
-            aria-invalid={!!errors.phone} aria-describedby={errors.phone ? `${id}-phone-err` : undefined} required placeholder="01XXX-XXXXXX" />
-          {errors.phone && <p id={`${id}-phone-err`} className={`${errCls} ${errDark}`}>{errors.phone}</p>}
+          <div className="relative">
+            <input id={`${id}-phone`} name="phone" type="tel" inputMode="numeric" autoComplete="tel" className={`${field} pr-11`} value={values.phone} onChange={onPhone} onBlur={leave("phone")}
+              aria-invalid={!!errors.phone} aria-describedby={`${id}-phone-${errors.phone ? "err" : "hint"}`} required placeholder="01XXXXXXXXX" />
+            {okMark("phone")}
+          </div>
+          {errors.phone ? (
+            <p id={`${id}-phone-err`} className={`${errCls} ${errDark}`}>{errors.phone}</p>
+          ) : (
+            <p id={`${id}-phone-hint`} className={`mt-1.5 text-xs ${dark ? "text-white/60" : "text-muted"}`}>11 digits, starting with 013 to 019</p>
+          )}
         </div>
         <div>
           <label htmlFor={`${id}-email`} className={labelCls}>
             Email <span aria-hidden>*</span>
           </label>
-          <input id={`${id}-email`} name="email" type="email" inputMode="email" autoComplete="email" className={field} value={values.email} onChange={set("email")}
-            aria-invalid={!!errors.email} aria-describedby={errors.email ? `${id}-email-err` : undefined} required placeholder="you@example.com" />
+          <div className="relative">
+            <input id={`${id}-email`} name="email" type="email" inputMode="email" autoComplete="email" className={`${field} pr-11`} value={values.email} onChange={(e) => setChecked("email", e.target.value)} onBlur={leave("email")}
+              aria-invalid={!!errors.email} aria-describedby={errors.email ? `${id}-email-err` : undefined} required placeholder="name@gmail.com" />
+            {okMark("email")}
+          </div>
           {errors.email && <p id={`${id}-email-err`} className={`${errCls} ${errDark}`}>{errors.email}</p>}
         </div>
         <div>
           <label htmlFor={`${id}-project`} className={labelCls}>
             Interested Project
           </label>
-          <select id={`${id}-project`} name="projectId" className={field} value={values.projectId} onChange={set("projectId")}>
+          <select id={`${id}-project`} name="projectId" className={`${field} min-h-[50px]`} value={values.projectId} onChange={set("projectId")}>
             <option value="">General enquiry / not sure yet</option>
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -181,14 +176,14 @@ export function EnquiryForm({
         <label htmlFor={`${id}-message`} className={labelCls}>
           Message <span aria-hidden>*</span>
         </label>
-        <textarea id={`${id}-message`} name="message" rows={compact ? 3 : 4} className={field} value={values.message} onChange={set("message")}
+        <textarea id={`${id}-message`} name="message" rows={4} className={field} value={values.message} onChange={set("message")}
           aria-invalid={!!errors.message} aria-describedby={errors.message ? `${id}-message-err` : undefined} required
           placeholder="I would like to book a site visit / know the price / see floor plans…" />
         {errors.message && <p id={`${id}-message-err`} className={`${errCls} ${errDark}`}>{errors.message}</p>}
       </div>
 
       {state === "error" && (
-        <p role="alert" className="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
+        <p role="alert" className="border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
           {serverError} You can also call or WhatsApp us.
         </p>
       )}
@@ -206,91 +201,5 @@ export function EnquiryForm({
         </button>
       </div>
     </form>
-  );
-}
-
-/** Mounted once in the site layout. */
-export function EnquiryModal({ projects, note, whatsapp }: { projects: ProjectOption[]; note: string; whatsapp: string }) {
-  const [open, setOpen] = useState(false);
-  const [projectId, setProjectId] = useState("");
-  const [key, setKey] = useState(0);
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const lastFocus = useRef<HTMLElement | null>(null);
-  const router = useRouter();
-
-  const close = useCallback(() => {
-    setOpen(false);
-    lastFocus.current?.focus?.();
-  }, []);
-
-  useEffect(() => {
-    const onOpen = (e: Event) => {
-      const id = (e as CustomEvent<{ projectId?: string }>).detail?.projectId ?? "";
-      if (window.matchMedia("(max-width: 767px)").matches) {
-        const slug = projects.find((p) => p.id === id)?.slug;
-        router.push(slug ? `/enquire?project=${slug}` : "/enquire");
-        return;
-      }
-      lastFocus.current = document.activeElement as HTMLElement;
-      setProjectId(id);
-      setKey((k) => k + 1);
-      setOpen(true);
-    };
-    window.addEventListener(EVENT, onOpen);
-    return () => window.removeEventListener(EVENT, onOpen);
-  }, [projects, router]);
-
-  useEffect(() => {
-    if (!open) return;
-    document.body.style.overflow = "hidden";
-    const t = setTimeout(() => dialogRef.current?.querySelector<HTMLElement>("input,select,textarea")?.focus(), 50);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-      if (e.key === "Tab" && dialogRef.current) {
-        const els = dialogRef.current.querySelectorAll<HTMLElement>("button,input,select,textarea,a[href]");
-        const list = Array.from(els).filter((el) => !el.closest(".hidden"));
-        const first = list[0];
-        const last = list[list.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last?.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first?.focus();
-        }
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      clearTimeout(t);
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, close]);
-
-  if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6" role="presentation">
-      <div className="absolute inset-0 animate-fade-in bg-ink/50 backdrop-blur-sm" onClick={close} aria-hidden />
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="enquiry-title"
-        className="relative max-h-[92dvh] w-full max-w-2xl animate-slide-up overflow-y-auto rounded-t-3xl bg-bg p-5 shadow-2xl sm:rounded-3xl sm:p-8"
-      >
-        <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-soft sm:hidden" aria-hidden />
-        <div className="mb-5 flex items-start justify-between gap-4">
-          <div>
-            <h2 id="enquiry-title" className="font-display text-2xl sm:text-3xl">Book a Site Visit</h2>
-            <p className="mt-1 text-sm text-muted">Tell us a little about what you are looking for. We will call you back.</p>
-          </div>
-          <button type="button" onClick={close} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface transition hover:bg-mist" aria-label="Close">
-            <X className="h-5 w-5" aria-hidden />
-          </button>
-        </div>
-        <EnquiryForm key={key} projects={projects} defaultProjectId={projectId} note={note} whatsapp={whatsapp} onDone={close} />
-      </div>
-    </div>
   );
 }

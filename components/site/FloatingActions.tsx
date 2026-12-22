@@ -9,18 +9,18 @@ export function WhatsAppIcon({ className = "h-6 w-6" }: { className?: string }) 
   );
 }
 
-/** WhatsApp + Call buttons, bottom right on tablet / desktop. On phones they live in the top bar. */
+/** WhatsApp + Call buttons, bottom right on tablet / desktop. On phones WhatsApp is in the bottom bar. */
 export function FloatingActions({ phone, whatsapp }: { phone: string; whatsapp: string }) {
   const btn =
-    "flex h-14 w-14 items-center justify-center rounded-full shadow-lg ring-1 ring-black/5 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl";
+    "flex h-14 w-14 items-center justify-center shadow-lg ring-1 ring-black/5 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl";
   return (
-    <div className="fixed right-6 bottom-6 z-40 hidden flex-col gap-3 md:flex">
+    <aside aria-label="Quick contact" className="fixed right-6 bottom-6 z-40 hidden flex-col gap-3 md:flex">
       <a href={waHref(whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" className={`${btn} bg-[#1f7a4d] text-white`}>
         <WhatsAppIcon />
       </a>
       <a href={telHref(phone)} aria-label={`Call ${phone}`} className={`${btn} bg-accent text-white hover:bg-accent-hover`}>
         <Phone className="h-5 w-5" aria-hidden />
       </a>
-    </div>
+    </aside>
   );
 }

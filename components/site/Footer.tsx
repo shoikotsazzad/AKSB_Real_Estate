@@ -21,19 +21,19 @@ export function Footer({ content }: { content: Content }) {
   const links = [...NAV, { href: "/privacy", label: "Privacy" }, { href: "/terms", label: "Terms" }];
 
   const pill =
-    "group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.05] px-4 text-sm text-white/80 transition hover:border-sage/60 hover:bg-white/[0.1] hover:text-white";
+    "group inline-flex min-h-11 items-center gap-2.5 border border-white/10 bg-white/[0.05] px-4 text-sm text-white/80 transition hover:border-sage/60 hover:bg-white/[0.1] hover:text-white";
   const iconBtn =
-    "inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-sage transition active:scale-95 hover:border-sage/60 hover:text-mint";
+    "inline-flex h-11 w-11 items-center justify-center border border-white/10 bg-white/[0.06] text-sage transition active:scale-95 hover:border-sage/60 hover:text-mint";
 
   return (
-    <footer className="relative mt-14 overflow-hidden rounded-t-[1.75rem] bg-gradient-to-b from-forest to-deep pb-24 text-white md:mt-24 md:rounded-t-[2rem] md:pb-0">
+    <footer className="relative mt-14 overflow-hidden bg-gradient-to-b from-forest to-deep pb-[calc(3.75rem+env(safe-area-inset-bottom))] text-white md:mt-24 md:pb-0">
       <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sage/60 to-transparent" />
-      <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-48 w-[36rem] -translate-x-1/2 rounded-full bg-moss/40 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-48 w-[36rem] -translate-x-1/2 bg-moss/40 blur-3xl" />
 
       <Container className="relative py-6 md:py-12">
         <div className="flex items-center justify-between gap-4 md:flex-col md:items-start lg:flex-row lg:items-center">
           <div className="max-w-sm">
-            <Link href="/" aria-label={`${settings.companyName} home`} className="inline-block rounded-xl">
+            <Link href="/" aria-label={`${settings.companyName} home`} className="inline-block">
               <Logo name={settings.companyName} logo={settings.logo} tone="light" compact />
             </Link>
             <p className="mt-4 hidden text-sm leading-relaxed text-white/60 md:block">{settings.tagline}</p>
@@ -50,7 +50,7 @@ export function Footer({ content }: { content: Content }) {
             <ul className="flex flex-wrap gap-x-1 gap-y-1">
               {links.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} className="inline-flex min-h-11 items-center rounded-full px-3.5 text-sm text-white/75 transition hover:bg-white/[0.08] hover:text-white">
+                  <Link href={n.href} className="inline-flex min-h-11 items-center px-3.5 text-sm text-white/75 transition hover:bg-white/[0.08] hover:text-white">
                     {n.label}
                   </Link>
                 </li>

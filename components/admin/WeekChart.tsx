@@ -17,18 +17,18 @@ export function WeekChart({ days }: { days: { label: string; date: string; count
           <div key={d.date} className="relative flex h-full flex-1 items-end justify-center"
             onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
             {hover === i && (
-              <span className="absolute -top-1 z-10 -translate-y-full rounded-lg bg-ink px-2 py-1 text-[11px] whitespace-nowrap text-white shadow">
+              <span className="absolute -top-1 z-10 -translate-y-full bg-ink px-2 py-1 text-[11px] whitespace-nowrap text-white shadow">
                 {d.date}: {d.count}
               </span>
             )}
             {d.count > 0 && (
               <div
-                className={`w-full max-w-10 rounded-t-[4px] transition-[height,background-color] duration-500 ${hover === i ? "bg-moss" : "bg-sage"}`}
+                className={`w-full max-w-10 transition-[height,background-color] duration-500 ${hover === i ? "bg-moss" : "bg-sage"}`}
                 style={{ height: `${(d.count / max) * 100}%`, minHeight: 4 }}
               />
             )}
             {/* Zero days: short hatched stub so the day still reads as "measured, none". */}
-            {!d.count &&<div className="absolute bottom-0 h-3 w-full max-w-10 rounded-t-[4px] bg-[repeating-linear-gradient(45deg,var(--color-soft)_0_2px,transparent_2px_7px)]" />}
+            {!d.count &&<div className="absolute bottom-0 h-3 w-full max-w-10 bg-[repeating-linear-gradient(45deg,var(--color-soft)_0_2px,transparent_2px_7px)]" />}
           </div>
         ))}
       </div>

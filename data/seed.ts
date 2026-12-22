@@ -263,7 +263,7 @@ export const seed: Content = {
     title: "Upload your latest offer",
     text: "This is a sample offer banner. Upload an offer image and edit this text in Dashboard → Offer Banner, or switch it off.",
     ctaLabel: "Book a Site Visit",
-    ctaHref: "/contact#enquire",
+    ctaHref: "tel:+8801722009211",
     seconds: 6,
     startsAt: "",
     endsAt: "",
@@ -287,9 +287,9 @@ export const seed: Content = {
     },
     partners: { eyebrow: "Clients & Partners", heading: "Worked With" },
     reviews: {
-      eyebrow: "Testimonials",
-      heading: "What Our Homeowners Say",
-      text: "Real words from families who moved into an AKSB home.",
+      introTop: "Building homes people love",
+      introBold: "for over 35 years in Dhaka",
+      heading: "What our customers are saying",
     },
     different: {
       eyebrow: "Why AKSB",
@@ -306,16 +306,6 @@ export const seed: Content = {
         "Clear land titles and approved plans",
         "On-time handover commitment",
       ],
-    },
-    blocks: {
-      care: {
-        title: "Care After Handover",
-        text: "Our relationship does not end with the keys. Our team stays on hand for maintenance support and questions long after you move in.",
-      },
-      quality: {
-        title: "Uncompromising Quality",
-        text: "From foundation to finishing, we choose tested materials and supervise every stage of construction so your home lasts for generations.",
-      },
     },
     locations: {
       eyebrow: "Project Locations",

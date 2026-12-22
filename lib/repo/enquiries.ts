@@ -5,41 +5,34 @@ import type { Enquiry } from "@/lib/types";
 
 const KEY = "enquiries";
 
-async function all(): Promise<Enquiry[]> {
-  const store = await storage();
-  return (await store.readJSON<Enquiry[]>(KEY)) ?? [];
-}
-
-async function write(list: Enquiry[]) {
-  const store = await storage();
-  await store.writeJSON(KEY, list);
-}
-
 export async function listEnquiries(): Promise<Enquiry[]> {
   await connection();
-  const list = await all();
+  const list = (await (await storage()).readJSON<Enquiry[]>(KEY)) ?? [];
   return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export async function addEnquiry(e: Enquiry): Promise<void> {
-  const list = await all();
-  list.push(e);
-  await write(list);
+  await (await storage()).updateJSON<Enquiry[]>(KEY, (list) => [...(list ?? []), e]);
 }
 
 export async function updateEnquiry(id: string, patch: Partial<Pick<Enquiry, "status" | "notes" | "emailSent">>) {
-  const list = await all();
-  const i = list.findIndex((e) => e.id === id);
-  if (i < 0) return null;
-  list[i] = { ...list[i], ...patch, updatedAt: new Date().toISOString() };
-  await write(list);
-  return list[i];
+  let updated: Enquiry | null = null;
+  await (await storage()).updateJSON<Enquiry[]>(KEY, (list) => {
+    updated = null;
+    const found = list?.find((e) => e.id === id);
+    if (!list || !found) return undefined;
+    const next: Enquiry = { ...found, ...patch, updatedAt: new Date().toISOString() };
+    updated = next;
+    return list.map((e) => (e.id === id ? next : e));
+  });
+  return updated as Enquiry | null;
 }
 
 export async function removeEnquiry(id: string): Promise<boolean> {
-  const list = await all();
-  const next = list.filter((e) => e.id !== id);
-  if (next.length === list.length) return false;
-  await write(next);
-  return true;
+  let removed = false;
+  await (await storage()).updateJSON<Enquiry[]>(KEY, (list) => {
+    removed = Boolean(list?.some((e) => e.id === id));
+    return removed ? list!.filter((e) => e.id !== id) : undefined;
+  });
+  return removed;
 }

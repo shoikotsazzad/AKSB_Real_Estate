@@ -57,7 +57,7 @@ export function ImageField({
     <div>
       <p className="mb-1.5 text-sm font-medium">{label}</p>
       <div
-        className={`group relative ${aspect} w-full overflow-hidden rounded-2xl bg-mist ring-1 ring-line`}
+        className={`group relative ${aspect} w-full overflow-hidden bg-mist ring-1 ring-line`}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
@@ -79,13 +79,13 @@ export function ImageField({
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" onClick={() => input.current?.click()} disabled={busy}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface px-3 text-xs font-medium ring-1 ring-line hover:ring-ink/30">
+          className="inline-flex min-h-9 items-center gap-1.5 bg-surface px-3 text-xs font-medium ring-1 ring-line hover:ring-ink/30">
           <Upload className="h-3.5 w-3.5" aria-hidden /> {value ? "Replace" : "Upload"}
         </button>
         {value && (
           <button type="button" disabled={busy}
             onClick={async () => (await confirm({ title: "Remove this image?", confirm: "Remove", danger: true })) && onChange(undefined)}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-danger hover:bg-danger/10">
+            className="inline-flex min-h-9 items-center gap-1.5 px-3 text-xs font-medium text-danger hover:bg-danger/10">
             <Trash2 className="h-3.5 w-3.5" aria-hidden /> Remove
           </button>
         )}

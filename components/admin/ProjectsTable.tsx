@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Copy, ExternalLink, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { STATUSES, type Location, type Project, type Status } from "@/lib/types";
 import { STATUS_LABEL, coverOf, sizeRange } from "@/lib/format";
+import { colorVars } from "@/lib/projectColors";
 import { DataTable, type Column } from "./DataTable";
 import { useFeedback } from "./Feedback";
 import { Badge, Btn, EmptyState, inputCls, useSaveSection } from "./ui";
@@ -49,7 +50,7 @@ export function ProjectsTable({ projects, locations, initialStatus }: { projects
       sortValue: (p) => p.name,
       render: (p) => (
         <span className="flex items-center gap-3 text-left">
-          <span className="relative hidden h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-mist sm:block">
+          <span className="relative hidden h-12 w-12 shrink-0 overflow-hidden bg-mist sm:block">
             <Image src={coverOf(p).url} alt="" fill sizes="48px" className="object-cover" />
           </span>
           <span className="min-w-0">
@@ -69,10 +70,13 @@ export function ProjectsTable({ projects, locations, initialStatus }: { projects
       label: "Status",
       sortValue: (p) => p.status,
       render: (p) => (
-        <select aria-label={`Status of ${p.name}`} className={`${inputCls.replace("w-full", "")} w-auto py-1.5`} value={p.status} disabled={saving}
-          onClick={(e) => e.stopPropagation()} onChange={(e) => setStatus(p, e.target.value as Status)}>
-          {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-        </select>
+        <span className="inline-flex items-center gap-2">
+          <span style={colorVars(p)} title="Label colour" className="h-4 w-4 shrink-0 bg-(--pc) ring-1 ring-(--pc-edge)" aria-hidden />
+          <select aria-label={`Status of ${p.name}`} className={`${inputCls.replace("w-full", "")} w-auto py-1.5`} value={p.status} disabled={saving}
+            onClick={(e) => e.stopPropagation()} onChange={(e) => setStatus(p, e.target.value as Status)}>
+            {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+          </select>
+        </span>
       ),
     },
     { key: "size", label: "Size", sortValue: (p) => p.sizeMin, render: (p) => <span className="whitespace-nowrap">{sizeRange(p)}</span>, hideOnMobile: true },
@@ -84,10 +88,10 @@ export function ProjectsTable({ projects, locations, initialStatus }: { projects
       className: "text-right",
       render: (p) => (
         <span className="inline-flex gap-1">
-          <Link href={`/admin/projects/${p.id}`} aria-label={`Edit ${p.name}`} title="Edit" className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-mist"><Pencil className="h-4 w-4" aria-hidden /></Link>
-          <button type="button" onClick={() => duplicate(p)} disabled={saving} aria-label={`Duplicate ${p.name}`} title="Duplicate" className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-mist"><Copy className="h-4 w-4" aria-hidden /></button>
-          <a href={`/projects/${p.slug}`} target="_blank" aria-label={`View ${p.name} on website`} title="View on website" className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-mist"><ExternalLink className="h-4 w-4" aria-hidden /></a>
-          <button type="button" onClick={() => remove(p)} disabled={saving} aria-label={`Delete ${p.name}`} title="Delete" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger hover:bg-danger/10"><Trash2 className="h-4 w-4" aria-hidden /></button>
+          <Link href={`/admin/projects/${p.id}`} aria-label={`Edit ${p.name}`} title="Edit" className="inline-flex h-9 w-9 items-center justify-center hover:bg-mist"><Pencil className="h-4 w-4" aria-hidden /></Link>
+          <button type="button" onClick={() => duplicate(p)} disabled={saving} aria-label={`Duplicate ${p.name}`} title="Duplicate" className="inline-flex h-9 w-9 items-center justify-center hover:bg-mist"><Copy className="h-4 w-4" aria-hidden /></button>
+          <a href={`/projects/${p.slug}`} target="_blank" aria-label={`View ${p.name} on website`} title="View on website" className="inline-flex h-9 w-9 items-center justify-center hover:bg-mist"><ExternalLink className="h-4 w-4" aria-hidden /></a>
+          <button type="button" onClick={() => remove(p)} disabled={saving} aria-label={`Delete ${p.name}`} title="Delete" className="inline-flex h-9 w-9 items-center justify-center text-danger hover:bg-danger/10"><Trash2 className="h-4 w-4" aria-hidden /></button>
         </span>
       ),
     },
@@ -95,7 +99,7 @@ export function ProjectsTable({ projects, locations, initialStatus }: { projects
 
   if (reorder) {
     return (
-      <div className="rounded-3xl bg-surface p-5 ring-1 ring-line">
+      <div className="bg-surface p-5 ring-1 ring-line">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold">Reorder projects</h2>
@@ -108,7 +112,7 @@ export function ProjectsTable({ projects, locations, initialStatus }: { projects
         </div>
         <SortableList items={reorder} onChange={setReorder} className="space-y-2">
           {(p, handle, i) => (
-            <div className="flex items-center gap-3 rounded-2xl bg-bg p-2 pr-4 ring-1 ring-line">
+            <div className="flex items-center gap-3 bg-bg p-2 pr-4 ring-1 ring-line">
               {handle}
               <span className="w-6 text-sm text-muted tabular-nums">{i + 1}</span>
               <span className="flex-1 truncate font-medium">{p.name}</span>
@@ -125,9 +129,9 @@ export function ProjectsTable({ projects, locations, initialStatus }: { projects
       <div role="tablist" aria-label="Filter by status" className="no-scrollbar flex gap-2 overflow-x-auto">
         {(["all", ...STATUSES] as const).map((s) => (
           <button key={s} role="tab" aria-selected={filter === s} onClick={() => setFilter(s)}
-            className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium transition ${filter === s ? "bg-accent text-white" : "bg-surface ring-1 ring-line hover:ring-ink/30"}`}>
+            className={`inline-flex min-h-10 shrink-0 items-center gap-2 px-4 text-sm font-medium transition ${filter === s ? "bg-accent text-white" : "bg-surface ring-1 ring-line hover:ring-ink/30"}`}>
             {s === "all" ? "All" : STATUS_LABEL[s]}
-            <span className={`rounded-full px-1.5 text-xs ${filter === s ? "bg-white/20" : "bg-mist"}`}>{s === "all" ? projects.length : projects.filter((p) => p.status === s).length}</span>
+            <span className={`px-1.5 text-xs ${filter === s ? "bg-white/20" : "bg-mist"}`}>{s === "all" ? projects.length : projects.filter((p) => p.status === s).length}</span>
           </button>
         ))}
       </div>
@@ -140,12 +144,12 @@ export function ProjectsTable({ projects, locations, initialStatus }: { projects
         toolbar={
           <>
             <Btn variant="secondary" onClick={() => setReorder(projects)} disabled={projects.length < 2}>Reorder</Btn>
-            <Link href="/admin/projects/new" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-medium text-white hover:bg-accent-hover">
+            <Link href="/admin/projects/new" className="inline-flex min-h-11 items-center gap-2 bg-accent px-4 text-sm font-medium text-white hover:bg-accent-hover">
               <Plus className="h-4 w-4" aria-hidden /> Add Project
             </Link>
           </>
         }
-        empty={<EmptyState title="No projects here" text="Add your first project with photos, details and a map pin." action={<Link href="/admin/projects/new" className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-sm font-medium text-white hover:bg-accent-hover">Add Project</Link>} />}
+        empty={<EmptyState title="No projects here" text="Add your first project with photos, details and a map pin." action={<Link href="/admin/projects/new" className="inline-flex min-h-11 items-center bg-accent px-5 text-sm font-medium text-white hover:bg-accent-hover">Add Project</Link>} />}
       />
     </div>
   );

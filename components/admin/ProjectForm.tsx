@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ArrowLeft, ExternalLink, Plus, Trash2 } from "lucide-react";
-import { STATUSES, type Location, type Project, type Status } from "@/lib/types";
+import { ArrowLeft, Check, ExternalLink, Plus, Trash2 } from "lucide-react";
+import { PROJECT_COLORS, STATUSES, type Location, type Project, type Status } from "@/lib/types";
 import { STATUS_LABEL } from "@/lib/format";
+import { PROJECT_COLOR, STATUS_COLOR, colorVars } from "@/lib/projectColors";
 import { isLat, isLng, slugify } from "@/lib/validate";
 import { Badge, Btn, Card, Field, SaveBar, TextArea, TextField, Toggle, inputCls, useSaveSection } from "./ui";
 import { GalleryManager } from "./GalleryManager";
@@ -123,7 +124,7 @@ export function ProjectForm({ project, projects, locations }: { project?: Projec
         <div className="flex flex-wrap gap-2">
           {!isNew && (
             <>
-              <a href={`/projects/${initial.slug}`} target="_blank" className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium ring-1 ring-line hover:bg-surface">
+              <a href={`/projects/${initial.slug}`} target="_blank" className="inline-flex min-h-11 items-center gap-2 px-4 text-sm font-medium ring-1 ring-line hover:bg-surface">
                 <ExternalLink className="h-4 w-4" aria-hidden /> View
               </a>
               <Btn variant="danger" onClick={remove} disabled={saving}><Trash2 className="h-4 w-4" aria-hidden /> Delete</Btn>
@@ -149,7 +150,7 @@ export function ProjectForm({ project, projects, locations }: { project?: Projec
                       <option value="" disabled>Choose…</option>
                       {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
                     </select>
-                    <Link href="/admin/locations" className="inline-flex min-h-11 shrink-0 items-center rounded-xl px-3 text-xs ring-1 ring-line hover:bg-mist" title="Manage locations">Manage</Link>
+                    <Link href="/admin/locations" className="inline-flex min-h-11 shrink-0 items-center px-3 text-xs ring-1 ring-line hover:bg-mist" title="Manage locations">Manage</Link>
                   </div>
                 )}
               </Field>
@@ -173,6 +174,7 @@ export function ProjectForm({ project, projects, locations }: { project?: Projec
                   </div>
                 )}
               </Field>
+              <ColorPicker project={p} onChange={(color) => set("color", color)} />
               <Field label="Size from (sq ft)" required error={errors.sizeMin}>
                 {(a) => <input {...a} type="number" inputMode="numeric" min={0} className={inputCls} value={p.sizeMin || ""} onChange={(e) => set("sizeMin", num(e.target.value))} />}
               </Field>
@@ -207,11 +209,11 @@ export function ProjectForm({ project, projects, locations }: { project?: Projec
             ) : (
               <SortableList items={featureItems} onChange={(items) => set("features", items.map((x) => x.f))} className="mt-3 space-y-1.5">
                 {(item, handle, i) => (
-                  <div className="flex items-center gap-1 rounded-xl bg-bg pr-1 ring-1 ring-line">
+                  <div className="flex items-center gap-1 bg-bg pr-1 ring-1 ring-line">
                     {handle}
                     <span className="flex-1 truncate text-sm">{item.f}</span>
                     <button type="button" aria-label={`Remove ${item.f}`} onClick={() => set("features", p.features.filter((_, j) => j !== i))}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-danger hover:bg-danger/10">
+                      className="inline-flex h-8 w-8 items-center justify-center text-danger hover:bg-danger/10">
                       <Trash2 className="h-3.5 w-3.5" aria-hidden />
                     </button>
                   </div>
@@ -229,5 +231,39 @@ export function ProjectForm({ project, projects, locations }: { project?: Projec
 
       <SaveBar dirty={dirty} saving={saving} onSave={submit} onReset={() => { setP(initial); setErrors({}); }} label={isNew ? "Create project" : "Save changes"} />
     </div>
+  );
+}
+
+/** Five label colours, each shown exactly as it looks on the website. */
+function ColorPicker({ project: p, onChange }: { project: Project; onChange: (c: Project["color"]) => void }) {
+  const auto = STATUS_COLOR[p.status];
+  const current = p.color ?? auto;
+  return (
+    <fieldset className="sm:col-span-2">
+      <legend className="mb-1.5 text-sm font-medium">Label colour</legend>
+      <div className="grid grid-cols-2 gap-2 min-[480px]:grid-cols-3 lg:grid-cols-5">
+        {PROJECT_COLORS.map((c) => (
+          <label key={c} style={colorVars({ status: p.status, color: c })}
+            className="relative flex cursor-pointer flex-col items-start gap-2.5 bg-surface p-3 ring-1 ring-line transition hover:ring-sage has-checked:bg-mist has-checked:ring-2 has-checked:ring-moss has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-moss">
+            <input type="radio" name="project-color" value={c} checked={current === c} onChange={() => onChange(c)} className="sr-only" />
+            <span className="border-l-[3px] border-(--pc-edge) bg-(--pc) px-2.5 py-1 text-[11px] font-semibold tracking-wide text-(--pc-fg) uppercase">{STATUS_LABEL[p.status]}</span>
+            <span className="flex w-full items-start justify-between gap-1 text-xs leading-snug font-medium">
+              {PROJECT_COLOR[c].label}
+              {current === c && <Check className="h-4 w-4 shrink-0 text-moss" aria-hidden />}
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="mt-1.5 text-xs text-muted">
+        {p.color ? (
+          <>
+            Your own choice for this project.{" "}
+            <button type="button" onClick={() => onChange(undefined)} className="min-h-6 font-medium text-moss underline">Go back to the {STATUS_LABEL[p.status]} colour</button>
+          </>
+        ) : (
+          <>Set automatically: Ongoing is yellow, Upcoming is green, Completed is blue. Pick any colour to change it for this project.</>
+        )}
+      </p>
+    </fieldset>
   );
 }

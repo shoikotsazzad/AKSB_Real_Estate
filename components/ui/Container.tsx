@@ -8,11 +8,11 @@ export function Container({ children, className = "" }: { children: ReactNode; c
 export function Eyebrow({ children, tone = "light" }: { children: ReactNode; tone?: "light" | "dark" }) {
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium tracking-wide ${
+      className={`inline-flex items-center gap-2 px-3 py-1 text-xs font-medium tracking-wide ${
         tone === "dark" ? "bg-white/10 text-white/85" : "bg-mist text-ink/75"
       }`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${tone === "dark" ? "bg-white/70" : "bg-ink/60"}`} aria-hidden />
+      <span className={`h-1.5 w-1.5 ${tone === "dark" ? "bg-white/70" : "bg-ink/60"}`} aria-hidden />
       {children}
     </span>
   );

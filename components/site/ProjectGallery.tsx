@@ -44,7 +44,7 @@ function Lightbox({ photos, start, onClose }: { photos: Photo[]; start: number; 
         <span className="text-sm text-white/70 tabular-nums">
           {index + 1} / {photos.length}
         </span>
-        <button type="button" onClick={onClose} autoFocus aria-label="Close photo viewer" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">
+        <button type="button" onClick={onClose} autoFocus aria-label="Close photo viewer" className="inline-flex h-11 w-11 items-center justify-center bg-white/10 hover:bg-white/20">
           <X className="h-5 w-5" aria-hidden />
         </button>
       </div>
@@ -60,10 +60,10 @@ function Lightbox({ photos, start, onClose }: { photos: Photo[]; start: number; 
       <p className="px-4 py-3 text-center text-sm text-white/70">{photos[index]?.alt}</p>
       {photos.length > 1 && (
         <>
-          <button type="button" onClick={() => api?.scrollPrev()} aria-label="Previous photo" className="absolute top-1/2 left-3 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 sm:inline-flex">
+          <button type="button" onClick={() => api?.scrollPrev()} aria-label="Previous photo" className="absolute top-1/2 left-3 hidden h-12 w-12 -translate-y-1/2 items-center justify-center bg-white/10 hover:bg-white/20 sm:inline-flex">
             <ArrowLeft className="h-5 w-5" aria-hidden />
           </button>
-          <button type="button" onClick={() => api?.scrollNext()} aria-label="Next photo" className="absolute top-1/2 right-3 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 sm:inline-flex">
+          <button type="button" onClick={() => api?.scrollNext()} aria-label="Next photo" className="absolute top-1/2 right-3 hidden h-12 w-12 -translate-y-1/2 items-center justify-center bg-white/10 hover:bg-white/20 sm:inline-flex">
             <ArrowRight className="h-5 w-5" aria-hidden />
           </button>
         </>
@@ -82,13 +82,13 @@ export function ProjectGallery({ photos, name }: { photos: Photo[]; name: string
   return (
     <div role="region" aria-roledescription="carousel" aria-label={`${name} photos`}>
       <div className="relative">
-        <div ref={ref} className="overflow-hidden rounded-[2rem]">
+        <div ref={ref} className="overflow-hidden">
           <div className="flex touch-pan-y">
             {photos.map((p, i) => (
               <div key={p.id} className="min-w-0 shrink-0 basis-full" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${photos.length}`}>
                 <button type="button" onClick={() => setViewer(i)} className="group relative block aspect-[4/3] w-full overflow-hidden bg-mist sm:aspect-[16/9]" aria-label={`Open photo: ${p.alt}`}>
                   <Image src={p.url} alt={p.alt} fill sizes="(min-width:1280px) 1200px, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
-                  <span className="absolute right-4 bottom-4 inline-flex items-center gap-2 rounded-full bg-black/55 px-3 py-2 text-xs text-white backdrop-blur" aria-hidden>
+                  <span className="absolute right-4 bottom-4 inline-flex items-center gap-2 bg-black/55 px-3 py-2 text-xs text-white backdrop-blur" aria-hidden>
                     <Expand className="h-3.5 w-3.5" /> View
                   </span>
                 </button>
@@ -98,10 +98,10 @@ export function ProjectGallery({ photos, name }: { photos: Photo[]; name: string
         </div>
         {photos.length > 1 && (
           <div className="absolute top-4 left-4 flex gap-2">
-            <button type="button" onClick={() => api?.scrollPrev()} aria-label="Previous photo" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur hover:bg-white">
+            <button type="button" onClick={() => api?.scrollPrev()} aria-label="Previous photo" className="inline-flex h-11 w-11 items-center justify-center bg-white/90 shadow-sm backdrop-blur hover:bg-white">
               <ArrowLeft className="h-4 w-4" aria-hidden />
             </button>
-            <button type="button" onClick={() => api?.scrollNext()} aria-label="Next photo" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur hover:bg-white">
+            <button type="button" onClick={() => api?.scrollNext()} aria-label="Next photo" className="inline-flex h-11 w-11 items-center justify-center bg-white/90 shadow-sm backdrop-blur hover:bg-white">
               <ArrowRight className="h-4 w-4" aria-hidden />
             </button>
           </div>
@@ -113,7 +113,7 @@ export function ProjectGallery({ photos, name }: { photos: Photo[]; name: string
           {photos.map((p, i) => (
             <li key={p.id} className="shrink-0">
               <button type="button" onClick={() => api?.scrollTo(i)} aria-label={`Show photo ${i + 1}`} aria-current={i === index}
-                className={`relative block h-16 w-24 overflow-hidden rounded-xl bg-mist transition sm:h-20 sm:w-28 ${i === index ? "ring-2 ring-ink ring-offset-2 ring-offset-bg" : "opacity-60 hover:opacity-100"}`}>
+                className={`relative block h-16 w-24 overflow-hidden bg-mist transition sm:h-20 sm:w-28 ${i === index ? "ring-2 ring-ink ring-offset-2 ring-offset-bg" : "opacity-60 hover:opacity-100"}`}>
                 <Image src={p.url} alt="" fill sizes="112px" className="object-cover" />
               </button>
             </li>

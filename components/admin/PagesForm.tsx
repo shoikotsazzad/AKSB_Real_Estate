@@ -19,6 +19,8 @@ const LABEL: Record<string, string> = {
   eyebrow: "Small label above heading",
   heading: "Heading",
   headline: "Headline",
+  introTop: "Heading, first line (light)",
+  introBold: "Heading, second line (bold)",
   text: "Text",
   sub: "Sub-heading",
   button: "Button text",
@@ -91,24 +93,22 @@ export function PagesForm({ pages }: { pages: PageContent }) {
 
   return (
     <>
-      <div role="tablist" aria-label="Page" className="no-scrollbar mb-4 flex gap-1 overflow-x-auto rounded-full bg-surface p-1 ring-1 ring-line sm:w-fit">
+      <div role="tablist" aria-label="Page" className="no-scrollbar mb-4 flex gap-1 overflow-x-auto bg-surface p-1 ring-1 ring-line sm:w-fit">
         {TABS.map((t) => (
           <button key={t.id} role="tab" type="button" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-            className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-medium transition ${tab === t.id ? "bg-accent text-white" : "text-muted hover:text-ink"}`}>
+            className={`min-h-10 shrink-0 px-4 text-sm font-medium transition ${tab === t.id ? "bg-accent text-white" : "text-muted hover:text-ink"}`}>
             {t.label}
           </button>
         ))}
       </div>
-      {err && <p role="alert" className="mb-4 rounded-2xl bg-danger/10 px-4 py-3 text-sm text-danger">{err}</p>}
+      {err && <p role="alert" className="mb-4 bg-danger/10 px-4 py-3 text-sm text-danger">{err}</p>}
 
       {tab === "home" && (
         <div className="space-y-4">
-          <Card title="Opening projects strip" text="Heading above the moving project cards at the top of the home page. The last two words of the headline are shown in green.">
+          <Card title="Opening projects strip" text="Heading above the moving project cards at the top of the home page. The last two words of the headline are shown in gold. The second button calls your phone number.">
             <TextGroup value={v.hero} onChange={(x) => set("hero", x)} keys={["eyebrow", "headline", "text", "primaryCta", "secondaryCta"]} />
           </Card>
           <Card title="Featured projects"><TextGroup value={v.featured} onChange={(x) => set("featured", x)} keys={["eyebrow", "heading", "text", "button"]} /></Card>
-          <Card title="Worked with (partners)"><TextGroup value={v.partners} onChange={(x) => set("partners", x)} keys={["eyebrow", "heading"]} /></Card>
-          <Card title="Reviews"><TextGroup value={v.reviews} onChange={(x) => set("reviews", x)} keys={["eyebrow", "heading", "text"]} /></Card>
           <Card title="What makes us different">
             <div className="space-y-6">
               <TextGroup value={v.different} onChange={(x) => set("different", x)} keys={["eyebrow", "heading", "text"]} />
@@ -116,7 +116,7 @@ export function PagesForm({ pages }: { pages: PageContent }) {
                 <legend className="mb-2 text-sm font-medium">Highlight cards</legend>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {v.different.cards.map((c, i) => (
-                    <div key={i} className="space-y-3 rounded-2xl bg-bg p-3">
+                    <div key={i} className="space-y-3 bg-bg p-3">
                       <TextField label={`Card ${i + 1} big text`} value={c.title} onChange={(title) => set("different", { ...v.different, cards: v.different.cards.map((x, j) => (j === i ? { ...x, title } : x)) })} />
                       <TextField label="Small text" value={c.text} onChange={(text) => set("different", { ...v.different, cards: v.different.cards.map((x, j) => (j === i ? { ...x, text } : x)) })} />
                       <Btn variant="ghost" size="sm" onClick={() => set("different", { ...v.different, cards: v.different.cards.filter((_, j) => j !== i) })}>
@@ -135,16 +135,10 @@ export function PagesForm({ pages }: { pages: PageContent }) {
               <StringList label="Promise" addLabel="Add promise" rows={1} items={v.different.promises} onChange={(promises) => set("different", { ...v.different, promises })} />
             </div>
           </Card>
-          <div className="grid gap-4 xl:grid-cols-2">
-            {(["care", "quality"] as const).map((k) => (
-              <Card key={k} title={k === "care" ? "Care after handover block" : "Uncompromising quality block"}>
-                <div className="space-y-4">
-                  <TextGroup value={v.blocks[k]} onChange={(x) => set("blocks", { ...v.blocks, [k]: x })} keys={["title", "text"]} />
-                  {img("Image", v.blocks[k].image, (image) => set("blocks", { ...v.blocks, [k]: { ...v.blocks[k], image } }))}
-                </div>
-              </Card>
-            ))}
-          </div>
+          <Card title="Worked with (partners)"><TextGroup value={v.partners} onChange={(x) => set("partners", x)} keys={["eyebrow", "heading"]} /></Card>
+          <Card title="Reviews" text="Two-line heading above the figures, then the heading beside the review cards. The figures are under Statistics.">
+            <TextGroup value={v.reviews} onChange={(x) => set("reviews", x)} keys={["introTop", "introBold", "heading"]} />
+          </Card>
           <Card title="Project locations map"><TextGroup value={v.locations} onChange={(x) => set("locations", x)} keys={["eyebrow", "heading", "text"]} /></Card>
           <Card title="Call-to-action box"><TextGroup value={v.contactCta} onChange={(x) => set("contactCta", x)} keys={["heading", "text", "button"]} /></Card>
         </div>

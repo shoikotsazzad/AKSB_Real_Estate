@@ -55,16 +55,16 @@ export default async function SearchAdmin({ searchParams }: PageProps<"/admin/se
     <div className="max-w-3xl">
       <PageHeaderStatic title="Search" text={q ? `${total} result${total === 1 ? "" : "s"} for “${q}”` : "Type in the search bar at the top."} />
       {q && total === 0 && (
-        <div className="rounded-3xl border border-dashed border-ink/20 px-6 py-14 text-center text-sm text-muted">Nothing matched. Try a name, phone number or area.</div>
+        <div className="border border-dashed border-ink/20 px-6 py-14 text-center text-sm text-muted">Nothing matched. Try a name, phone number or area.</div>
       )}
       <div className="space-y-4">
         {groups.filter((g) => g.hits.length).map((g) => (
-          <section key={g.label} className="rounded-3xl bg-surface p-5 ring-1 ring-line">
+          <section key={g.label} className="bg-surface p-5 ring-1 ring-line">
             <h2 className="mb-3 text-sm font-semibold">{g.label} <span className="text-muted">({g.hits.length})</span></h2>
             <ul className="divide-y divide-line">
               {g.hits.slice(0, 25).map((h, i) => (
                 <li key={i}>
-                  <Link href={h.href} className="flex min-h-12 flex-col justify-center rounded-xl px-2 py-2 hover:bg-mist">
+                  <Link href={h.href} className="flex min-h-12 flex-col justify-center px-2 py-2 hover:bg-mist">
                     <span className="text-sm font-medium">{h.title}</span>
                     <span className="truncate text-xs text-muted">{h.meta}</span>
                   </Link>

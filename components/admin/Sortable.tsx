@@ -67,7 +67,7 @@ function SortableItem({ id, children }: { id: string; children: (handle: ReactNo
       {...attributes}
       {...listeners}
       aria-label="Drag to reorder"
-      className="inline-flex h-9 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-muted hover:bg-mist active:cursor-grabbing"
+      className="inline-flex h-9 w-9 shrink-0 cursor-grab touch-none items-center justify-center text-muted hover:bg-mist active:cursor-grabbing"
     >
       <GripVertical className="h-4 w-4" aria-hidden />
     </button>

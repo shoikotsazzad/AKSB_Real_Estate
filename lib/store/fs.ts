@@ -1,7 +1,9 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { randomUUID } from "node:crypto";
 import type { Storage } from "./index";
+import { withLock } from "./lock";
 
 export const STORAGE_DIR = path.join(process.cwd(), "storage");
 export const UPLOAD_DIR = path.join(STORAGE_DIR, "uploads");
@@ -9,7 +11,7 @@ export const UPLOAD_DIR = path.join(STORAGE_DIR, "uploads");
 const safeKey = (key: string) => key.replace(/[^a-z0-9_-]/gi, "");
 
 export function fsStorage(): Storage {
-  return {
+  const store: Storage = {
     async readJSON<T>(key: string) {
       try {
         const raw = await fs.readFile(path.join(STORAGE_DIR, `${safeKey(key)}.json`), "utf8");
@@ -22,9 +24,15 @@ export function fsStorage(): Storage {
     async writeJSON(key, value) {
       await fs.mkdir(STORAGE_DIR, { recursive: true });
       const file = path.join(STORAGE_DIR, `${safeKey(key)}.json`);
-      const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
+      const tmp = `${file}.${randomUUID()}.tmp`;
       await fs.writeFile(tmp, JSON.stringify(value, null, 2), "utf8");
       await fs.rename(tmp, file); // atomic replace
+    },
+    updateJSON<T>(key: string, change: (current: T | null) => T | undefined) {
+      return withLock(key, async () => {
+        const next = change(await store.readJSON<T>(key));
+        if (next !== undefined) await store.writeJSON(key, next);
+      });
     },
     async putFile(name, data) {
       await fs.mkdir(UPLOAD_DIR, { recursive: true });
@@ -38,4 +46,5 @@ export function fsStorage(): Storage {
       await fs.rm(path.join(UPLOAD_DIR, file), { force: true });
     },
   };
+  return store;
 }

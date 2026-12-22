@@ -12,7 +12,7 @@ export function MapPicker({ lat, lng, onChange, label = "Map pin" }: { lat: numb
     <div>
       <p className="mb-1.5 text-sm font-medium">{label}</p>
       <p className="mb-3 text-xs text-muted">Click anywhere on the map or drag the pin to the exact spot. You can also type coordinates (e.g. from Google Maps: right-click → copy the numbers).</p>
-      <div className="h-72 overflow-hidden rounded-2xl ring-1 ring-line sm:h-80">
+      <div className="h-72 overflow-hidden ring-1 ring-line sm:h-80">
         <MapView zoom={15} pins={valid ? [{ id: "pick", lat, lng, title: "Selected location", active: true }] : []} onPick={(a, b) => onChange(round(a), round(b))} />
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3">

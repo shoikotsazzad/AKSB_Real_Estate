@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { getContent, resetContent, saveSection } from "@/lib/repo/content";
+import { getContent, resetContent, saveSections, withDefaults } from "@/lib/repo/content";
 import { sanitizeSection } from "@/lib/sanitize";
 import { CONTENT_SECTIONS, type Content } from "@/lib/types";
 
@@ -21,7 +21,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const denied = await requireAdmin();
   if (denied) return denied;
-  const body = (await request.json().catch(() => ({}))) as { action?: string; content?: Partial<Content> };
+  const body = (await request.json().catch(() => ({})) ?? {}) as { action?: string; content?: Partial<Content> };
 
   if (body.action === "reset") {
     await resetContent();
@@ -30,15 +30,20 @@ export async function POST(request: Request) {
   }
 
   if (body.action === "import" && body.content && typeof body.content === "object") {
-    // Locations first so project locations validate; then the rest.
-    const order = ["locations", ...CONTENT_SECTIONS.filter((s) => s !== "locations")] as const;
-    for (const section of order) {
-      if (!(section in body.content)) continue;
-      const current = await getContent();
-      const result = sanitizeSection(section, body.content[section], current);
+    const given = CONTENT_SECTIONS.filter((k) => k in body.content!);
+    if (!given.length) return Response.json({ ok: false, error: "That file is not an AKSB content backup." }, { status: 400 });
+
+    // Check everything against the backup itself first, then save once: a bad file changes nothing.
+    // Older backups get defaults for fields added since. Locations go first so projects can refer to them.
+    const incoming = withDefaults(body.content);
+    let next = await getContent();
+    for (const section of [...given].sort((a, b) => Number(b === "locations") - Number(a === "locations"))) {
+      const against = section === "locations" && given.includes("projects") ? { ...next, projects: [] } : next;
+      const result = sanitizeSection(section, incoming[section], against);
       if (!result.ok) return Response.json({ ok: false, error: `${section}: ${result.error}` }, { status: 400 });
-      await saveSection(section, result.value as never);
+      next = { ...next, [section]: result.value };
     }
+    await saveSections(Object.fromEntries(given.map((k) => [k, next[k]])));
     revalidatePath("/", "layout");
     return Response.json({ ok: true });
   }

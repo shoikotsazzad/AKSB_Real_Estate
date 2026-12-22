@@ -15,6 +15,6 @@ const LeafletMap = dynamic(() => import("./LeafletMap"), {
 });
 
 /** Client-only map. Give the parent a height. */
-export function MapView(props: { pins: MapPin[]; zoom?: number; onPick?: (lat: number, lng: number) => void; className?: string }) {
+export function MapView(props: { pins: MapPin[]; zoom?: number; onPick?: (lat: number, lng: number) => void; onSelect?: (id: string) => void; className?: string }) {
   return <LeafletMap {...props} />;
 }

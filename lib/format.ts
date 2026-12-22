@@ -52,10 +52,10 @@ export const initials = (name: string) =>
     .join("");
 
 export const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
 
 export const fmtDateTime = (iso: string) =>
-  new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" });
 
 /** Parse "2,500+" → { value: 2500, prefix: "", suffix: "+" }, "4.9" → decimals 1. */
 export function parseStat(s: string) {
@@ -70,3 +70,18 @@ export function parseStat(s: string) {
     suffix: m[3],
   };
 }
+
+/** "Dec 2026" from a YYYY-MM-DD date. */
+export const monthYear = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+};
+
+/** "Today", "3 days ago", "2 weeks ago", "5 months ago", "1 year ago" from a YYYY-MM-DD date. */
+export const timeAgo = (iso: string, now = new Date()) => {
+  const days = Math.floor((now.getTime() - new Date(`${iso}T00:00:00Z`).getTime()) / 86_400_000);
+  if (Number.isNaN(days)) return "";
+  if (days < 1) return "Today";
+  const [n, unit] = days < 7 ? [days, "day"] : days < 30 ? [Math.floor(days / 7), "week"] : days < 365 ? [Math.floor(days / 30), "month"] : [Math.floor(days / 365), "year"];
+  return `${n} ${unit}${n === 1 ? "" : "s"} ago`;
+};

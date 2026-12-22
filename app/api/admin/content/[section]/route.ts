@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { getContent, saveSection } from "@/lib/repo/content";
+import { getContent, saveSections } from "@/lib/repo/content";
 import { fileUrls, sanitizeSection } from "@/lib/sanitize";
 import { storage } from "@/lib/store";
 import { CONTENT_SECTIONS, type ContentSection } from "@/lib/types";
@@ -22,7 +22,7 @@ export async function PUT(request: Request, { params }: RouteContext<"/api/admin
   const result = sanitizeSection(section as ContentSection, body.value, current);
   if (!result.ok) return Response.json({ ok: false, error: result.error }, { status: 400 });
 
-  const next = await saveSection(section as ContentSection, result.value as never);
+  const next = await saveSections({ [section]: result.value });
 
   // Delete uploaded files no longer referenced anywhere in the content.
   const before = fileUrls(current);

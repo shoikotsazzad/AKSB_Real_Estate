@@ -7,7 +7,8 @@ import { ArrowRight, X } from "lucide-react";
 import type { Banner } from "@/lib/types";
 import { buttonClass } from "@/components/ui/Button";
 
-const today = () => new Date().toISOString().slice(0, 10);
+/** Today in Dhaka as YYYY-MM-DD, whatever the visitor's time zone. */
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
 
 // True once the popup has opened in this page load. Client-side navigation keeps it,
 // so the offer shows each time the website is opened (or reloaded), not on every link click.
@@ -59,17 +60,17 @@ export function OfferBanner({ banner }: { banner: Banner }) {
         role="dialog"
         aria-modal="true"
         aria-label={banner.title || "Latest offer"}
-        className="relative w-full max-w-md animate-pop-in overflow-hidden rounded-[2rem] bg-surface shadow-[0_40px_90px_-30px_rgba(5,31,32,0.7)] ring-1 ring-sage/40"
+        className="relative w-full max-w-md animate-pop-in overflow-hidden bg-surface shadow-[0_40px_90px_-30px_rgba(5,31,32,0.7)] ring-1 ring-sage/40"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        onFocus={() => setPaused(true)}
+        onKeyDown={() => setPaused(true)}
       >
         <button
           ref={closeBtn}
           type="button"
           onClick={close}
           aria-label="Close offer"
-          className="absolute top-3 right-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-ink shadow-md backdrop-blur transition hover:bg-white"
+          className="absolute top-3 right-3 z-10 inline-flex h-11 w-11 items-center justify-center bg-white/90 text-ink shadow-md backdrop-blur transition hover:bg-white"
         >
           <X className="h-5 w-5" aria-hidden />
         </button>
@@ -77,11 +78,11 @@ export function OfferBanner({ banner }: { banner: Banner }) {
         {banner.image ? (
           <div className="relative w-full bg-mist" style={{ aspectRatio: `${banner.image.w} / ${banner.image.h}`, maxHeight: "60dvh" }}>
             <Image src={banner.image.url} alt={banner.image.alt || banner.title} fill sizes="448px" className="object-contain" priority />
-            <span className="absolute bottom-4 left-4 rounded-full bg-mint px-3 py-1 text-xs font-semibold text-deep shadow">Latest Offer</span>
+            <span className="absolute bottom-4 left-4 bg-mint px-3 py-1 text-xs font-semibold text-deep shadow">Latest Offer</span>
           </div>
         ) : (
           <div className="flex h-40 items-end bg-gradient-to-br from-ink to-moss p-6">
-            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium tracking-wide text-white">Latest Offer</span>
+            <span className="bg-white/15 px-3 py-1 text-xs font-medium tracking-wide text-white">Latest Offer</span>
           </div>
         )}
 
@@ -97,7 +98,7 @@ export function OfferBanner({ banner }: { banner: Banner }) {
           </div>
         )}
 
-        {/* Countdown bar; pauses while hovered/focused. */}
+        {/* Countdown bar; pauses while hovered or used with the keyboard. */}
         <div className="h-1 w-full bg-mist" aria-hidden>
           <div
             className="h-full bg-gradient-to-r from-moss to-sage"

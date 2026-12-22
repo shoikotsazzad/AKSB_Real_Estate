@@ -24,7 +24,7 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
         <Container>
           <span className="animate-slide-up"><Eyebrow>{page.eyebrow}</Eyebrow></span>
           <div className="mt-4 grid gap-3 sm:mt-5 sm:gap-4 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-            <h1 className="animate-slide-up font-display text-[2rem] leading-[1.06] [animation-delay:80ms] sm:text-5xl lg:text-6xl">{page.heading}</h1>
+            <h1 className="animate-slide-up font-display text-[1.95rem] leading-[1.1] font-bold tracking-[-0.035em] [animation-delay:80ms] sm:text-5xl lg:text-[3.4rem]">{page.heading}</h1>
             <p className="animate-slide-up text-sm text-muted [animation-delay:160ms] sm:text-lg">{page.text}</p>
           </div>
         </Container>

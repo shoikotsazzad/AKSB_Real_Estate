@@ -11,6 +11,10 @@ export interface Photo {
   h: number;
 }
 
+/** Label colour shown on the website (see lib/projectColors.ts). */
+export type ProjectColor = "yellow" | "green" | "blue" | "purple" | "premium";
+export const PROJECT_COLORS: ProjectColor[] = ["yellow", "green", "blue", "purple", "premium"];
+
 export interface Project {
   id: string;
   slug: string;
@@ -18,6 +22,7 @@ export interface Project {
   locationId: string;
   address?: string;
   status: Status;
+  color?: ProjectColor; // empty = follows the status
   sizeMin: number; // sq ft
   sizeMax: number; // sq ft
   storeys: string; // "B+G+13", "20"
@@ -131,7 +136,7 @@ export interface PageContent {
   };
   featured: { eyebrow: string; heading: string; text: string; button: string };
   partners: { eyebrow: string; heading: string };
-  reviews: { eyebrow: string; heading: string; text: string };
+  reviews: { introTop: string; introBold: string; heading: string }; // two-line intro (light + bold), heading beside the cards
   different: {
     eyebrow: string;
     heading: string;
@@ -140,7 +145,6 @@ export interface PageContent {
     promisesHeading: string;
     promises: string[];
   };
-  blocks: { care: TitledText & { image?: Photo }; quality: TitledText & { image?: Photo } };
   locations: { eyebrow: string; heading: string; text: string };
   contactCta: { heading: string; text: string; button: string };
   about: {

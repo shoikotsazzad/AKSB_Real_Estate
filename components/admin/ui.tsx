@@ -8,7 +8,7 @@ import type { ContentSection } from "@/lib/types";
 import { useFeedback } from "./Feedback";
 
 export const inputCls =
-  "w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/60 focus:border-moss focus:ring-4 focus:ring-sage/25 aria-[invalid=true]:border-danger disabled:opacity-60";
+  "w-full border border-line bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/60 focus:border-moss focus:ring-4 focus:ring-sage/25 aria-[invalid=true]:border-danger disabled:opacity-60";
 
 export function PageHeader({ title, text, actions }: { title: string; text?: string; actions?: ReactNode }) {
   return (
@@ -24,7 +24,7 @@ export function PageHeader({ title, text, actions }: { title: string; text?: str
 
 export function Card({ title, text, children, className = "", actions }: { title?: string; text?: string; children: ReactNode; className?: string; actions?: ReactNode }) {
   return (
-    <section className={`rounded-3xl bg-surface p-5 ring-1 ring-line transition-shadow duration-300 hover:shadow-[0_18px_40px_-28px_rgba(5,31,32,0.35)] sm:p-6 ${className}`}>
+    <section className={`bg-surface p-5 ring-1 ring-line transition-shadow duration-300 hover:shadow-[0_18px_40px_-28px_rgba(5,31,32,0.35)] sm:p-6 ${className}`}>
       {(title || actions) && (
         <div className="mb-5 flex items-start justify-between gap-3">
           <div>
@@ -101,8 +101,8 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
       </span>
       <span className="relative mt-0.5 inline-flex shrink-0">
         <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-        <span className="h-6 w-11 rounded-full bg-soft transition peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-moss peer-focus-visible:ring-offset-2" />
-        <span className="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
+        <span className="h-6 w-11 bg-soft transition peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-moss peer-focus-visible:ring-offset-2" />
+        <span className="absolute top-0.5 left-0.5 h-5 w-5 bg-white shadow transition peer-checked:translate-x-5" />
       </span>
     </label>
   );
@@ -122,7 +122,7 @@ export function Btn({
   }[variant];
   return (
     <button type={type} onClick={onClick} disabled={disabled || loading} {...rest}
-      className={`inline-flex items-center justify-center gap-2 rounded-full font-medium transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 ${
+      className={`inline-flex items-center justify-center gap-2 font-medium transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 ${
         size === "sm" ? "min-h-9 px-3 text-xs" : "min-h-11 px-4 text-sm"} ${v} ${className}`}>
       {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
       {children}
@@ -138,12 +138,12 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
     amber: "bg-warn/10 text-warn",
     red: "bg-danger/10 text-danger",
   }[tone];
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${t}`}>{children}</span>;
+  return <span className={`inline-flex items-center px-2.5 py-0.5 text-xs font-medium ${t}`}>{children}</span>;
 }
 
 export function EmptyState({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-3xl border border-dashed border-ink/20 px-6 py-14 text-center">
+    <div className="flex flex-col items-center border border-dashed border-ink/20 px-6 py-14 text-center">
       <p className="font-semibold">{title}</p>
       {text && <p className="mt-1 max-w-sm text-sm text-muted">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
@@ -190,11 +190,11 @@ export function useSaveSection<T>(section: ContentSection) {
 /** Sticky save bar for long forms. */
 export function SaveBar({ dirty, saving, onSave, onReset, label = "Save changes" }: { dirty: boolean; saving: boolean; onSave: () => void; onReset?: () => void; label?: string }) {
   return (
-    <div className={`sticky bottom-3 z-20 mt-6 flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-white shadow-xl transition ${dirty ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}>
+    <div className={`sticky bottom-3 z-20 mt-6 flex items-center justify-between gap-3 bg-ink px-4 py-3 text-white shadow-xl transition ${dirty ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}>
       <span className="text-sm text-white/80">You have unsaved changes</span>
       <div className="flex gap-2">
-        {onReset && <button type="button" onClick={onReset} className="min-h-10 rounded-full px-4 text-sm text-white/80 hover:bg-white/10">Discard</button>}
-        <button type="button" onClick={onSave} disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-ink disabled:opacity-60">
+        {onReset && <button type="button" onClick={onReset} className="min-h-10 px-4 text-sm text-white/80 hover:bg-white/10">Discard</button>}
+        <button type="button" onClick={onSave} disabled={saving} className="inline-flex min-h-10 items-center gap-2 bg-white px-4 text-sm font-medium text-ink disabled:opacity-60">
           {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} {label}
         </button>
       </div>

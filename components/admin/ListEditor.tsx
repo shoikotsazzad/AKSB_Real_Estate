@@ -90,17 +90,17 @@ export function ListEditor<T extends { id: string; order: number }>({
       ) : (
         <SortableList items={list} onChange={(next) => persist(next, "Order saved")} className="space-y-2">
           {(item, handle) => (
-            <div className="flex items-center gap-2 rounded-2xl bg-surface p-2 pr-3 ring-1 ring-line sm:gap-3">
+            <div className="flex items-center gap-2 bg-surface p-2 pr-3 ring-1 ring-line sm:gap-3">
               {handle}
               <div className="min-w-0 flex-1">{summary(item)}</div>
               <div className="flex shrink-0 items-center gap-1">
                 {rowActions?.(item, (next, msg) => persist(list.map((x) => (x.id === next.id ? next : x)), msg))}
                 <button type="button" onClick={() => { setErrors({}); setDraft(item); }} disabled={saving} aria-label={`Edit ${noun.toLowerCase()}`} title="Edit"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-mist">
+                  className="inline-flex h-9 w-9 items-center justify-center hover:bg-mist">
                   <Pencil className="h-4 w-4" aria-hidden />
                 </button>
                 <button type="button" onClick={() => remove(item)} disabled={saving} aria-label={`Delete ${noun.toLowerCase()}`} title="Delete"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger hover:bg-danger/10">
+                  className="inline-flex h-9 w-9 items-center justify-center text-danger hover:bg-danger/10">
                   <Trash2 className="h-4 w-4" aria-hidden />
                 </button>
               </div>
@@ -114,10 +114,10 @@ export function ListEditor<T extends { id: string; order: number }>({
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
           <div className="absolute inset-0 animate-fade-in bg-ink/40 backdrop-blur-sm" onClick={() => setDraft(null)} aria-hidden />
           <div role="dialog" aria-modal="true" aria-labelledby="list-editor-title"
-            className="relative max-h-[92dvh] w-full max-w-lg animate-slide-up overflow-y-auto rounded-t-3xl bg-bg p-5 shadow-2xl sm:rounded-3xl sm:p-6">
+            className="relative max-h-[92dvh] w-full max-w-lg animate-slide-up overflow-y-auto bg-bg p-5 shadow-2xl sm:p-6">
             <div className="mb-5 flex items-center justify-between">
               <h2 id="list-editor-title" className="text-lg font-semibold">{isNew ? `Add ${noun.toLowerCase()}` : `Edit ${noun.toLowerCase()}`}</h2>
-              <button type="button" onClick={() => setDraft(null)} aria-label="Close" className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-mist">
+              <button type="button" onClick={() => setDraft(null)} aria-label="Close" className="inline-flex h-10 w-10 items-center justify-center hover:bg-mist">
                 <X className="h-5 w-5" aria-hidden />
               </button>
             </div>
