@@ -10,4 +10,5 @@
 - [ ] Social links (Facebook, Instagram, YouTube, LinkedIn): Dashboard → Contact Details. Hidden until added.
 - [ ] Real Leadership portraits. The current ones are **stock photos of other people** (`leader-1…4.jpg`) shown next to real names; replace them in Dashboard → Leadership before showing the site publicly.
 - [ ] Partner logos, the real offer banner image (a sample interior photo is shown), and the optional page images (Our Story uses a seed photo).
-- [ ] Domain name → `NEXT_PUBLIC_SITE_URL` when hosting.
+- [x] Domain: https://www.aksbpropertiesltd.com (live on Vercel). SEO setup steps: `notes/seo.md`.
+- [ ] Google Business Profile, Search Console and Bing verification (client/developer, see `notes/seo.md`).

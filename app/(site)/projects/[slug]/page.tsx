@@ -13,7 +13,7 @@ import { ProjectGallery } from "@/components/site/ProjectGallery";
 import { ProjectCard } from "@/components/site/ProjectCards";
 import { MapView } from "@/components/map/MapView";
 import { JsonLd } from "@/components/site/JsonLd";
-import { SITE_URL } from "@/lib/seo";
+import { ORG_ID, abs, breadcrumbLd } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
@@ -22,10 +22,11 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   if (!p) return buildMetadata({ title: "Project not found", path: `/projects/${slug}` });
   const loc = locationName(content, p.locationId);
   return buildMetadata({
-    title: `${p.name}, ${loc}`,
-    description: `${p.name} in ${loc}, Dhaka: ${sizeRange(p)} apartments, ${p.storeys} storeys, ${p.dateLabel === "launch" ? "launch" : "handover"} ${p.date}. ${p.description}`.slice(0, 300),
+    title: `${p.name}: Apartments in ${loc}, Dhaka`,
+    description: `${p.name}, ${STATUS_LABEL[p.status].toLowerCase()} project by AKSB Properties Ltd. in ${loc}, Dhaka: ${sizeRange(p)} apartments, ${p.storeys} storeys, ${p.dateLabel === "launch" ? "launch" : "handover"} ${p.date}. ${p.description}`,
     path: `/projects/${p.slug}`,
     image: coverOf(p).url,
+    noindex: p.isSample, // demo projects stay out of Google
   });
 }
 
@@ -62,16 +63,23 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
   return (
     <>
+      <JsonLd data={breadcrumbLd([{ name: "Projects", path: "/projects" }, { name: p.name, path: `/projects/${p.slug}` }])} />
       <JsonLd
         data={{
           "@context": "https://schema.org",
           "@type": "ApartmentComplex",
+          "@id": `${abs(`/projects/${p.slug}`)}#project`,
           name: p.name,
-          description: p.description,
-          url: `${SITE_URL}/projects/${p.slug}`,
-          image: cover.url.startsWith("http") ? cover.url : `${SITE_URL}${cover.url}`,
-          address: { "@type": "PostalAddress", streetAddress: p.address, addressLocality: loc, addressRegion: "Dhaka", addressCountry: "BD" },
+          description: `${STATUS_LABEL[p.status]} residential project by AKSB Properties Ltd. in ${loc}, Dhaka. ${sizeRange(p)} apartments, ${p.storeys} storeys, ${p.dateLabel === "launch" ? "launch" : "handover"} ${p.date}. ${p.description}`,
+          url: abs(`/projects/${p.slug}`),
+          image: [cover, ...photos.filter((x) => x.id !== cover.id)].slice(0, 8).map((x) => abs(x.url)),
+          address: { "@type": "PostalAddress", streetAddress: p.address || `${loc}, Dhaka`, addressLocality: "Dhaka", addressRegion: "Dhaka Division", addressCountry: "BD" },
           geo: { "@type": "GeoCoordinates", latitude: p.lat, longitude: p.lng },
+          containedInPlace: { "@type": "Place", name: `${loc}, Dhaka, Bangladesh` },
+          ...(p.features.length && { amenityFeature: p.features.map((f) => ({ "@type": "LocationFeatureSpecification", name: f, value: true })) }),
+          tourBookingPage: abs(`/contact?project=${p.slug}`),
+          telephone: c.phone,
+          subjectOf: { "@type": "WebPage", url: abs(`/projects/${p.slug}`), publisher: { "@id": ORG_ID } },
         }}
       />
 

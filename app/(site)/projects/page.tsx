@@ -1,12 +1,13 @@
 import { getContent } from "@/lib/repo/content";
-import { buildMetadata } from "@/lib/seo";
-import { sortByOrder } from "@/lib/format";
+import { breadcrumbLd, buildMetadata, abs } from "@/lib/seo";
+import { JsonLd } from "@/components/site/JsonLd";
+import { STATUS_LABEL, coverOf, locationName, sortByOrder } from "@/lib/format";
 import { Container, Eyebrow } from "@/components/ui/Container";
 import { ProjectsExplorer } from "@/components/site/ProjectsExplorer";
 
 export const metadata = buildMetadata({
-  title: "Projects",
-  description: "Explore ongoing, upcoming and completed apartment projects by AKSB Properties Ltd. in ECB, Kalshi, Bashundhara R/A and across Dhaka.",
+  title: "Apartment Projects & Flats for Sale in Dhaka",
+  description: "Ongoing, upcoming and completed apartment projects by AKSB Properties Ltd. Flats for sale in ECB, Kalshi, Bashundhara R/A and across Dhaka, Bangladesh.",
   path: "/projects",
 });
 
@@ -18,8 +19,26 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
   const locations = sortByOrder(content.locations);
   const page = content.pages.projectsPage;
 
+  const all = sortByOrder(content.projects.filter((p) => !p.isSample));
+
   return (
     <>
+      <JsonLd data={breadcrumbLd([{ name: "Projects", path: "/projects" }])} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "AKSB Properties apartment projects in Dhaka",
+          numberOfItems: all.length,
+          itemListElement: all.map((p, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            url: abs(`/projects/${p.slug}`),
+            name: `${p.name} (${STATUS_LABEL[p.status]}), ${locationName(content, p.locationId)}`,
+            image: abs(coverOf(p).url),
+          })),
+        }}
+      />
       <section className="pt-6 pb-6 md:pt-16 md:pb-14">
         <Container>
           <span className="animate-slide-up"><Eyebrow>{page.eyebrow}</Eyebrow></span>

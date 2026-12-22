@@ -37,13 +37,14 @@ Phones (< md): no hamburger. Top bar = centred logo only, no icons (floating but
 - Motion: scroll reveal, card hover lift, tilt/spotlight (`TiltCard`), sheen, count-up stats, Embla carousels, page/modal fades. All turned off under reduced motion.
 - Enquiry form rules (`lib/validate.ts`, shared by form and API): BD mobile = 11 digits, 013–019 (+880 and Bangla digits converted, stored as 01XXXXXXXXX); email needs one @ and a full domain. Checked on leaving the field, live until fixed, and again on the server.
 - Offer banner opens each time the site is opened/reloaded (not on client-side navigation).
+- SEO (`lib/seo.ts`, `notes/seo.md`): canonical domain `https://www.aksbpropertiesltd.com` (`CANONICAL_URL`; `*.vercel.app` never canonical, the live vercel.app host 308-redirects to it). Keyword titles/descriptions per page via `buildMetadata` (clipped to 160 chars). JSON-LD: RealEstateAgent+WebSite graph (layout), BreadcrumbList, ItemList (/projects), ApartmentComplex (project pages), AboutPage, ContactPage. Sample projects are `noindex` and out of the sitemap/ItemList. Sitemap with images, `/llms.txt`, manifest, previews `Disallow: /`. Photos go through the Next image optimizer (WebP, sizes; `images` in `next.config.ts`); the offer banner photo is preloaded from the layout.
 - Seed photos: Unsplash stock in `public/images/seed/` (dummy, replace with real photos).
 - References: `notes/design/` (layout only; never copy their content).
 
 ## Status
-- Stage: built (demo-ready, not deployed)
-- Done: green redesign (Dec 2026), mobile app-style pass (Dec 2026), square/Inter/gold redesign with call-only booking (21 Dec 2026), second full audit (22 Dec 2026: concurrent enquiry saves, backup restore, banner auto-close, sessions, Dhaka time zone, a11y, 0 npm vulnerabilities), pre-deploy QA (18 Dec 2026: API/security tests, 5-width crawl, e2e flows; brand favicon + `og.jpg`; security headers; seed photos compressed), seed photos, all public pages, project detail + maps, enquiry form + email, full admin dashboard, offer banner, mobile/a11y checks, README, PROGRESS.md
-- Pending: real photos/logo, Gmail App Password, real reviews, delete sample data, hosting by the developer
+- Stage: live on Vercel at https://www.aksbpropertiesltd.com
+- Done: SEO pass (22 Dec 2026: canonical domain fix, schema, sitemap images, llms.txt, image optimization: mobile Lighthouse 71 → 90, LCP 8.3 s → 3.5 s), green redesign (Dec 2026), mobile app-style pass (Dec 2026), square/Inter/gold redesign with call-only booking (21 Dec 2026), second full audit (22 Dec 2026: concurrent enquiry saves, backup restore, banner auto-close, sessions, Dhaka time zone, a11y, 0 npm vulnerabilities), pre-deploy QA (18 Dec 2026: API/security tests, 5-width crawl, e2e flows; brand favicon + `og.jpg`; security headers; seed photos compressed), seed photos, all public pages, project detail + maps, enquiry form + email, full admin dashboard, offer banner, mobile/a11y checks, README, PROGRESS.md
+- Pending: Search Console + Google Business Profile (notes/seo.md), real photos/logo, Gmail App Password, real reviews, delete sample data, hosting by the developer
 - Placeholders open: 10 (see `notes/missing.md`)
 
 ## Rules

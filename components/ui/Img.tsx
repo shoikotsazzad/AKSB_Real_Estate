@@ -19,7 +19,8 @@ export function Img({
       alt={photo.alt}
       fill
       sizes={sizes}
-      priority={priority}
+      preload={priority}
+      fetchPriority={priority ? "high" : undefined}
       className={`object-cover ${className}`}
     />
   );

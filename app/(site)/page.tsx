@@ -15,7 +15,9 @@ import { ProjectsMapSection } from "@/components/site/ProjectsMapSection";
 import { PartnerStrip } from "@/components/site/PartnerStrip";
 
 export const metadata = buildMetadata({
-  title: "AKSB Properties Ltd. | Trusted Real Estate Developer in Dhaka",
+  title: "AKSB Properties Ltd. | Real Estate Developer in Dhaka, Bangladesh",
+  description:
+    "AKSB Properties Ltd. is a trusted real estate company in Dhaka, Bangladesh. 35+ years, 40+ projects. Flats for sale in ECB, Kalshi and Bashundhara.",
   absolute: true,
   path: "/",
 });

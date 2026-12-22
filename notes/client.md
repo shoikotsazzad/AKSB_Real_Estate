@@ -31,7 +31,7 @@ Plus 3 sample projects added at the developer's request, to be deleted later.
 - Not given yet.
 
 ## Domain
-- Not given yet. The developer will host it, probably on Vercel.
+- https://www.aksbpropertiesltd.com (Vercel; the bare domain and aksb-real-estate.vercel.app redirect to www).
 
 ## Language
 - English only.

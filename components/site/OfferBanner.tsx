@@ -77,7 +77,7 @@ export function OfferBanner({ banner }: { banner: Banner }) {
 
         {banner.image ? (
           <div className="relative w-full bg-mist" style={{ aspectRatio: `${banner.image.w} / ${banner.image.h}`, maxHeight: "60dvh" }}>
-            <Image src={banner.image.url} alt={banner.image.alt || banner.title} fill sizes="448px" className="object-contain" priority />
+            <Image src={banner.image.url} alt={banner.image.alt || banner.title} fill sizes="448px" className="object-contain" loading="eager" fetchPriority="high" />
             <span className="absolute bottom-4 left-4 bg-mint px-3 py-1 text-xs font-semibold text-deep shadow">Latest Offer</span>
           </div>
         ) : (

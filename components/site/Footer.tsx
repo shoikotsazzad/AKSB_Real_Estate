@@ -32,7 +32,7 @@ export function Footer({ content }: { content: Content }) {
 
       <Container className="relative py-6 md:py-12">
         <div className="flex items-center justify-between gap-4 md:flex-col md:items-start lg:flex-row lg:items-center">
-          <div className="max-w-sm">
+          <div className="max-w-sm shrink-0">
             <Link href="/" aria-label={`${settings.companyName} home`} className="inline-block">
               <Logo name={settings.companyName} logo={settings.logo} tone="light" compact />
             </Link>
@@ -40,7 +40,7 @@ export function Footer({ content }: { content: Content }) {
           </div>
 
           {/* Phone: quick contact icons */}
-          <address className="flex gap-2 not-italic md:hidden">
+          <address className="flex shrink-0 gap-1.5 not-italic min-[360px]:gap-2 md:hidden">
             <a href={telHref(c.phone)} aria-label={`Call ${c.phone}`} className={iconBtn}><Phone className="h-4 w-4" aria-hidden /></a>
             <a href={`mailto:${c.email}`} aria-label={`Email ${c.email}`} className={iconBtn}><Mail className="h-4 w-4" aria-hidden /></a>
             <a href={c.mapsUrl} target="_blank" rel="noopener noreferrer" aria-label="Open our office in Google Maps" className={iconBtn}><MapPin className="h-4 w-4" aria-hidden /></a>

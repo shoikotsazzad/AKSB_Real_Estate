@@ -25,7 +25,8 @@ npm run lint
 
 | Variable | Required | What it does |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | yes (live) | Final domain, e.g. `https://aksbproperties.com`. Used for the sitemap, canonical URLs and social previews. On Vercel it falls back to the project's production URL until a domain is set. |
+| `NEXT_PUBLIC_SITE_URL` | recommended | `https://www.aksbpropertiesltd.com`. Used for the sitemap, canonical URLs and social previews. The live deployment uses this domain anyway (a `*.vercel.app` value is ignored), and `aksb-real-estate.vercel.app` redirects to it. |
+| `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` | optional | Ownership codes for Google Search Console / Bing Webmaster Tools (HTML-tag method). See `notes/seo.md`. |
 | `ADMIN_SECRET` | **yes (live)** | Long random string that signs the login cookie. Make one with `openssl rand -hex 32`. In production the dashboard **refuses to log in** if this is missing or still the example value. |
 | `ADMIN_PASSWORD` | **yes (live)** | First dashboard password only; pick your own. In production login refuses to run without it. Once the password is changed in the dashboard, this is ignored. |
 | `SMTP_HOST` / `SMTP_PORT` | for email | `smtp.gmail.com` / `465` |

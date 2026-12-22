@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { ArrowRight, Mail, Phone } from "lucide-react";
 import { getContent } from "@/lib/repo/content";
-import { buildMetadata } from "@/lib/seo";
+import { ORG_ID, abs, breadcrumbLd, buildMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/site/JsonLd";
 import { initials, sortByOrder, telHref } from "@/lib/format";
 import type { Photo } from "@/lib/types";
 import { Container, Eyebrow, SectionHeading } from "@/components/ui/Container";
@@ -11,8 +12,8 @@ import { CountUp } from "@/components/ui/CountUp";
 import { Img } from "@/components/ui/Img";
 
 export const metadata = buildMetadata({
-  title: "About Us",
-  description: "AKSB Properties Ltd. has planned, built and handed over homes and workspaces across Dhaka for over 35 years. Meet our story and leadership.",
+  title: "About Us: 35+ Years Building in Dhaka",
+  description: "AKSB Properties Ltd. has planned, built and handed over apartments and workspaces across Dhaka, Bangladesh for 35+ years. Read our story and meet our leadership.",
   path: "/about",
 });
 
@@ -24,6 +25,8 @@ export default async function AboutPage() {
 
   return (
     <>
+      <JsonLd data={breadcrumbLd([{ name: "About Us", path: "/about" }])} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "AboutPage", name: a.heading, description: a.sub, url: abs("/about"), about: { "@id": ORG_ID } }} />
       <section className="pt-6 pb-12 md:pt-16 md:pb-24">
         <Container>
           <div className="grid gap-3 sm:gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end">

@@ -1,12 +1,29 @@
 import type { NextConfig } from "next";
 
+/** Same as CANONICAL_URL in lib/seo.ts. */
+const CANONICAL_URL = "https://www.aksbpropertiesltd.com";
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Photos are compressed in the browser before upload, and may live on local disk
-  // (served by /media/*) or Vercel Blob, so the built-in optimizer is not needed.
-  images: { unoptimized: true },
-  // The separate enquiry page was removed; keep old links working (?project= is passed on).
-  redirects: async () => [{ source: "/enquire", destination: "/contact", permanent: true }],
+  // Photos are served as right-sized WebP (a 280px card no longer downloads a 1,600px JPEG): faster pages rank better.
+  // Sources: seed photos (/images), local uploads (/media) and Vercel Blob uploads. Upload URLs never change content
+  // (each upload gets a new random name), so optimized copies can be cached for 31 days.
+  images: {
+    localPatterns: [{ pathname: "/images/**" }, { pathname: "/media/**" }],
+    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/uploads/**" }],
+    deviceSizes: [640, 828, 1080, 1600, 2048],
+    imageSizes: [128, 256, 384],
+    qualities: [75],
+    minimumCacheTTL: 2678400,
+  },
+  redirects: async () => [
+    // The separate enquiry page was removed; keep old links working (?project= is passed on).
+    { source: "/enquire", destination: "/contact", permanent: true },
+    // One address for Google: the Vercel address of the live site forwards to the real domain (no duplicate site in search).
+    ...(process.env.VERCEL_ENV === "production"
+      ? [{ source: "/:path*", has: [{ type: "host" as const, value: "aksb-real-estate.vercel.app" }], destination: `${CANONICAL_URL}/:path*`, permanent: true }]
+      : []),
+  ],
   // Baseline security headers (Vercel adds HSTS itself).
   headers: async () => [
     {

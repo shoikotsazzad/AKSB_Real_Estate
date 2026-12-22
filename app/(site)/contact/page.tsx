@@ -1,6 +1,7 @@
 import { Clock, Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import { getContent } from "@/lib/repo/content";
-import { buildMetadata } from "@/lib/seo";
+import { ORG_ID, abs, breadcrumbLd, buildMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/site/JsonLd";
 import { sortByOrder, telHref, waHref } from "@/lib/format";
 import { Container, Eyebrow } from "@/components/ui/Container";
 import { buttonClass } from "@/components/ui/Button";
@@ -8,11 +9,14 @@ import { Reveal } from "@/components/ui/Reveal";
 import { EnquiryForm } from "@/components/site/Enquiry";
 import { OfficeMap } from "@/components/site/ProjectsMapSection";
 
-export const metadata = buildMetadata({
-  title: "Contact Us",
-  description: "Contact AKSB Properties Ltd. in Mirpur DOHS, Dhaka. Call, WhatsApp or send an enquiry about our apartment projects and book a site visit.",
-  path: "/contact",
-});
+export async function generateMetadata() {
+  const { phone } = (await getContent()).settings.contact;
+  return buildMetadata({
+    title: "Contact Us: Head Office in Mirpur DOHS, Dhaka",
+    description: `Contact AKSB Properties Ltd., real estate developer in Mirpur DOHS, Dhaka. Call or WhatsApp ${phone}, send an enquiry or book a site visit.`,
+    path: "/contact",
+  });
+}
 
 export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
   const content = await getContent();
@@ -32,6 +36,8 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
 
   return (
     <>
+      <JsonLd data={breadcrumbLd([{ name: "Contact Us", path: "/contact" }])} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "ContactPage", name: "Contact AKSB Properties Ltd.", url: abs("/contact"), about: { "@id": ORG_ID } }} />
       <section className="pt-6 pb-12 md:pt-16">
         <Container>
           <span className="animate-slide-up"><Eyebrow>Contact</Eyebrow></span>
